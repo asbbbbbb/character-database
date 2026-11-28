@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.39</title>
+<title>CHARACTER DATABASE v7.12.41</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -1805,6 +1805,20 @@ body.viewer-mode #workspaceTools{display:none!important}
   color:#73808a;
   margin-bottom:8px;
 }
+.kp-ics-import{border:1px solid #d5dde3;border-radius:8px;background:#f8fafb;padding:11px;margin:10px 0 12px}
+.kp-ics-import-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:12px;color:#34424d}
+.kp-ics-import-head span{font-size:11px;color:#74818b}
+.kp-ics-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:9px}
+.kp-ics-controls label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#5d6a74}
+.kp-ics-controls input{font:inherit;border:1px solid #cbd4dc;border-radius:5px;padding:6px;background:#fff;max-width:190px}
+.kp-ics-preview{margin-top:10px;border-top:1px solid #dce3e8;padding-top:9px}
+.kp-ics-preview-list{max-height:260px;overflow:auto;display:grid;gap:5px;margin:8px 0}
+.kp-ics-preview-item{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #e0e6ea;border-radius:5px;padding:6px 8px;font-size:11px}
+.kp-ics-preview-item input{margin-top:2px}
+.kp-ics-preview-item span{color:#6e7b85;white-space:nowrap}
+.kp-ics-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kp-ics-message{font-size:11px;color:#63717c}
+
 .session-kp-head{
   display:flex;
   justify-content:space-between;
@@ -1841,7 +1855,7 @@ body.viewer-mode #workspaceTools{display:none!important}
   z-index:2;
 }
 .session-table .col-no{width:58px;text-align:center}
-.session-table .col-date{width:112px}
+.session-table .col-date{width:132px}
 .session-table .col-link{width:46px;text-align:center}
 .session-table .col-title{width:31%}
 .session-table .col-uchi{width:18%}
@@ -2225,7 +2239,16 @@ body.database-mode .database-table td.db-feature{
   font-weight:500;
 }
 .report-month{margin:0 0 20px}
-.report-month h4{margin:0 0 9px 5px;font-size:14px}
+.report-month h4.report-month-heading{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:0 0 9px 5px;font-size:14px;
+}
+.report-month-heading .report-month-heading-count{color:#96a0a8;font-size:10px;font-weight:500}
+.report-month-private-count{color:#647583;font-size:9px;font-weight:600}
+.report-month-image-actions{display:inline-flex;gap:5px;margin-left:auto}
+.report-month-image-actions .btn{font-size:9px;min-height:25px;padding:3px 8px}
+.report-month-image-actions .btn:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){.report-month-image-actions{margin-left:0;width:100%}}
 .report-cards{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(175px,1fr));
@@ -9061,7 +9084,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
 }
 
 
-/* v7.12.39: Mythos creature autocomplete suggestions */
+/* v7.12.41: Mythos creature autocomplete suggestions */
 .thumb-carousel-controls{display:flex;align-items:center;justify-content:center;gap:12px;padding:5px 0;color:var(--muted);font-size:11px;font-weight:800}
 .thumb-carousel-controls button,.viewer-image-controls button{border:1px solid #cfd8df;border-radius:6px;background:#fff;color:#31404c;min-width:30px;min-height:26px;cursor:pointer}
 .thumb-carousel-controls button:disabled,.viewer-image-controls button:disabled{opacity:.35;cursor:default}
@@ -9247,10 +9270,10 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
                 <button type="button" class="btn small" id="tasteRollAllBtn">🎲 5種一括ロール</button>
               </div>
               <div class="taste-grid" aria-label="味覚">
-                <label><span>酸</span><input name="tasteAcid" type="number" min="1" max="100" inputmode="numeric"></label>
-                <label><span>苦</span><input name="tasteBitter" type="number" min="1" max="100" inputmode="numeric"></label>
                 <label><span>甘</span><input name="tasteSweet" type="number" min="1" max="100" inputmode="numeric"></label>
                 <label><span>辛</span><input name="tasteSpicy" type="number" min="1" max="100" inputmode="numeric"></label>
+                <label><span>苦</span><input name="tasteBitter" type="number" min="1" max="100" inputmode="numeric"></label>
+                <label><span>酸</span><input name="tasteAcid" type="number" min="1" max="100" inputmode="numeric"></label>
                 <label><span>鹹</span><input name="tasteSalty" type="number" min="1" max="100" inputmode="numeric"></label>
               </div>
               <div class="chat-palette-actions">
@@ -9580,6 +9603,15 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
         </section>
         <section class="hub-tab-panel" id="sessionTabKP">
           <div class="session-note">KP記録はExcel取込に加えて、この画面から追加できます。確定後は読み取り表示になり、必要な時だけ「編集」を押します。</div>
+          <div class="kp-ics-import">
+            <div class="kp-ics-import-head"><strong>Googleカレンダー（ICS）取込</strong><span>対象カレンダーから書き出した .ics を選択</span></div>
+            <div class="kp-ics-controls">
+              <label>期間（開始）<input type="date" id="kpIcsFrom"></label>
+              <label>期間（終了）<input type="date" id="kpIcsTo"></label>
+              <label class="kp-ics-file">ICSファイル<input type="file" id="kpIcsFile" accept=".ics,text/calendar"></label>
+            </div>
+            <div id="kpIcsPreview" class="kp-ics-preview hidden"></div>
+          </div>
           <div class="session-table-wrap" id="sessionKPTable"></div>
           <div class="hub-add-bottom"><button type="button" class="btn primary" id="addKPSessionBtn">＋ 追加</button></div>
         </section>
@@ -9829,16 +9861,16 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
         </section>
 
         <section class="other-tab-panel hidden" id="otherTastePanel">
-          <div class="taste-table-note">個別編集画面の「酸・苦・甘・辛・鹹」と連動します。1～100を直接入力できます。</div>
+          <div class="taste-table-note">個別編集画面の「甘・辛・苦・酸・鹹」と連動します。1～100を直接入力できます。</div>
           <div class="taste-summary" id="tasteSummary"></div>
           <div class="taste-toolbar">
             <label>並び順
               <select class="control" id="tasteSortSelect">
                 <option value="name">名前順</option>
-                <option value="acid-desc">酸 高い順</option>
-                <option value="bitter-desc">苦 高い順</option>
                 <option value="sweet-desc">甘 高い順</option>
                 <option value="spicy-desc">辛 高い順</option>
+                <option value="bitter-desc">苦 高い順</option>
+                <option value="acid-desc">酸 高い順</option>
                 <option value="salty-desc">鹹 高い順</option>
               </select>
             </label>
@@ -10023,7 +10055,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
     <div class="report-image-editor-head">
       <div>
         <h3 id="reportImageEditorTitle">REPORT画像を設定</h3>
-        <div class="note">ファイル選択、またはコピーした画像をそのまま貼り付けできます。</div>
+        <div class="note">画像はこの端末・ブラウザ内の自分用領域に保存されます。クラウド同期・共有URL・通常バックアップには含まれません。月ごとに画像のみバックアップ／復元できます。</div>
       </div>
       <button type="button" class="btn small" id="reportImageEditorCloseBtn">×</button>
     </div>
@@ -10039,7 +10071,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
     </div>
   </div>
 </div>
-
+<input type="file" id="reportMonthImageImportInput" accept="application/json,.json" hidden>
 
 <div class="public-share-landing hidden" id="publicShareLanding">
   <div class="public-share-landing-card">
@@ -10154,7 +10186,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.39';
+const PUBLIC_VIEWER_VERSION='7.12.41';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -10314,7 +10346,64 @@ function remove(id){
  })
 }
 
-function allReportImages(){
+const PRIVATE_REPORT_DB_NAME='characterDatabasePrivateReportImagesV1';
+const PRIVATE_REPORT_STORE='images';
+let privateReportDbPromise=null;
+function openPrivateReportDb(){
+ if(privateReportDbPromise)return privateReportDbPromise;
+ privateReportDbPromise=new Promise((resolve,reject)=>{
+   const request=indexedDB.open(PRIVATE_REPORT_DB_NAME,1);
+   request.onupgradeneeded=()=>{
+     if(!request.result.objectStoreNames.contains(PRIVATE_REPORT_STORE))
+       request.result.createObjectStore(PRIVATE_REPORT_STORE,{keyPath:'id'});
+   };
+   request.onsuccess=()=>{
+     const database=request.result;
+     database.onversionchange=()=>database.close();
+     resolve(database);
+   };
+   request.onerror=()=>{privateReportDbPromise=null;reject(request.error||new Error('自分用画像データベースを開けません。'))};
+ });
+ return privateReportDbPromise;
+}
+async function allPrivateReportImages(){
+ const database=await openPrivateReportDb();
+ return await new Promise((resolve,reject)=>{
+   const tx=database.transaction(PRIVATE_REPORT_STORE,'readonly');
+   const request=tx.objectStore(PRIVATE_REPORT_STORE).getAll();
+   request.onsuccess=()=>resolve((request.result||[]).map(x=>({
+     id:String(x.id||''),data:x.data||'',updatedAt:x.updatedAt||'',month:x.month||'undated'
+   })));
+   request.onerror=()=>reject(request.error||tx.error);
+ });
+}
+async function putPrivateReportImage(x){
+ if(!x?.id||!String(x.data||'').startsWith('data:image/'))
+   throw new Error('画像データが不正です。');
+ const record={
+   id:String(x.id),data:x.data,updatedAt:x.updatedAt||new Date().toISOString(),
+   month:String(x.month||reportImageMonthKeyForId(x.id)||'undated')
+ };
+ const database=await openPrivateReportDb();
+ return await new Promise((resolve,reject)=>{
+   const tx=database.transaction(PRIVATE_REPORT_STORE,'readwrite');
+   tx.objectStore(PRIVATE_REPORT_STORE).put(record);
+   tx.oncomplete=()=>resolve(record);
+   tx.onerror=()=>reject(tx.error||new Error('自分用画像の保存に失敗しました。'));
+   tx.onabort=()=>reject(tx.error||new Error('自分用画像の保存が中断されました。'));
+ });
+}
+async function removePrivateReportImage(id){
+ const database=await openPrivateReportDb();
+ return await new Promise((resolve,reject)=>{
+   const tx=database.transaction(PRIVATE_REPORT_STORE,'readwrite');
+   tx.objectStore(PRIVATE_REPORT_STORE).delete(String(id));
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error);
+ });
+}
+function allSharedReportImages(){
  if(PUBLIC_VIEWER_ONLY&&publicRemoteData){
    return Promise.resolve((publicRemoteData.reportImages||[]).map(x=>structuredClone(x)));
  }
@@ -10322,12 +10411,20 @@ function allReportImages(){
    const r=store().getAll();
    r.onsuccess=()=>res((r.result||[]).filter(isReportImageRecord).map(x=>({
      id:x.reportKey||String(x.id||'').slice(REPORT_PREFIX.length),
-     data:x.data||'',
-     updatedAt:x.updatedAt||''
+     data:x.data||'',updatedAt:x.updatedAt||''
    })));
  })
 }
-function putReportImage(x){
+async function allReportImages(){
+ const shared=await allSharedReportImages();
+ // Public report/database pages never expose this browser's private image cache.
+ if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode())return shared;
+ const privateImages=await allPrivateReportImages();
+ const map=new Map(shared.map(x=>[x.id,x]));
+ privateImages.forEach(x=>map.set(x.id,{id:x.id,data:x.data,updatedAt:x.updatedAt,privateOnly:true,month:x.month}));
+ return [...map.values()];
+}
+function putSharedReportImage(x){
  if(isMobileEditorMode()){
    const list=publicRemoteData.reportImages||(publicRemoteData.reportImages=[]);
    const copy={id:x.id,data:x.data||'',updatedAt:x.updatedAt||new Date().toISOString()};
@@ -10336,22 +10433,29 @@ function putReportImage(x){
    scheduleMobileEditorSync();
    return Promise.resolve(copy);
  }
- const record={
-   id:REPORT_PREFIX+x.id,
-   _recordType:'reportImage',
-   reportKey:x.id,
-   data:x.data||'',
-   updatedAt:x.updatedAt||new Date().toISOString()
- };
- return new Promise(res=>{const r=store('readwrite').put(record);r.onsuccess=()=>{schedulePublicSync();res(x)}})
+ const record={id:REPORT_PREFIX+x.id,_recordType:'reportImage',reportKey:x.id,data:x.data||'',updatedAt:x.updatedAt||new Date().toISOString()};
+ return new Promise((resolve,reject)=>{
+   const r=store('readwrite').put(record);
+   r.onsuccess=()=>{schedulePublicSync();resolve(x)};
+   r.onerror=()=>reject(r.error);
+ });
 }
-function removeReportImage(id){
+async function putReportImage(x){
+ return await putPrivateReportImage({...x,month:x.month||reportImageMonthKeyForId(x.id)});
+}
+async function removeReportImage(id){
+ await removePrivateReportImage(id).catch(()=>{});
  if(isMobileEditorMode()){
    publicRemoteData.reportImages=(publicRemoteData.reportImages||[]).filter(img=>img.id!==id);
    scheduleMobileEditorSync();
-   return Promise.resolve();
+   return;
  }
- return new Promise(res=>{const r=store('readwrite').delete(REPORT_PREFIX+id);r.onsuccess=()=>{schedulePublicSync();res()}})
+ if(PUBLIC_VIEWER_ONLY&&publicRemoteData)return;
+ return await new Promise((resolve,reject)=>{
+   const r=store('readwrite').delete(REPORT_PREFIX+id);
+   r.onsuccess=()=>{schedulePublicSync();resolve()};
+   r.onerror=()=>reject(r.error);
+ });
 }
 
 
@@ -10447,7 +10551,7 @@ function blank(ed){
    statMods:Object.fromEntries(STAT_KEYS.map(k=>[k,0])),
    occFormula:0,skills:skillTemplate(ed),insanities:[],weapons:[],items:[],cash:'',assets:'',spending:'',magic:[],
    backs:{},conditions:'',scenarios:[],
-   taste:{acid:'',bitter:'',sweet:'',spicy:'',salty:''},
+   taste:{sweet:'',spicy:'',bitter:'',acid:'',salty:''},
    createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
  };
 }
@@ -10564,7 +10668,7 @@ async function buildPublicDatabasePayload(){
      return x;
    });
  }
- const reportImages=await allReportImages();
+ const reportImages=await allSharedReportImages();
  const compactReports=[];
  for(const img of reportImages){
    compactReports.push({
@@ -11272,7 +11376,7 @@ function ensureShape(x){
  x.occPointAdjust=num(x.occPointAdjust);
  x.interestPointAdjust=num(x.interestPointAdjust);
  x.taste=x.taste&&typeof x.taste==='object'?x.taste:{};
- for(const k of ['acid','bitter','sweet','spicy','salty']){
+ for(const k of ['sweet','spicy','bitter','acid','salty']){
    const raw=x.taste[k];
    if(raw===''||raw==null){x.taste[k]='';continue}
    const v=Math.max(1,Math.min(100,Math.round(Number(raw)||0)));
@@ -11392,7 +11496,7 @@ function syncFormToModel(){
    if(f[k]) current[k]=f[k].value;
  });
  current.taste=current.taste&&typeof current.taste==='object'?current.taste:{};
- const tasteFields={tasteAcid:'acid',tasteBitter:'bitter',tasteSweet:'sweet',tasteSpicy:'spicy',tasteSalty:'salty'};
+ const tasteFields={tasteSweet:'sweet',tasteSpicy:'spicy',tasteBitter:'bitter',tasteAcid:'acid',tasteSalty:'salty'};
  for(const [field,key] of Object.entries(tasteFields)){
    const raw=f[field]?.value??'';
    current.taste[key]=raw===''?'':Math.max(1,Math.min(100,Math.round(Number(raw)||1)));
@@ -12486,10 +12590,10 @@ function renderAll(){
  setFormValue('age',current.age);setFormValue('gender',current.gender);setFormValue('birthplace',current.birthplace);setFormValue('birthday',current.birthday);
  setFormValue('height',current.height);setFormValue('weight',current.weight);setFormValue('cc',current.cc);setFormValue('ccPicker',current.cc);
  setFormValue('sanCurrent',current.sanCurrent);
- setFormValue('tasteAcid',current.taste?.acid??'');
- setFormValue('tasteBitter',current.taste?.bitter??'');
  setFormValue('tasteSweet',current.taste?.sweet??'');
  setFormValue('tasteSpicy',current.taste?.spicy??'');
+ setFormValue('tasteBitter',current.taste?.bitter??'');
+ setFormValue('tasteAcid',current.taste?.acid??'');
  setFormValue('tasteSalty',current.taste?.salty??'');
  if($('profileUpdatedAt'))$('profileUpdatedAt').textContent=`最終更新 ${formatUpdatedAtShort(current.updatedAt||current.createdAt)}`;
  renderFeatureSelects();renderHeader();renderAbilityTable();renderPoints();renderSkills();renderTables();renderStory();renderBackstory();renderMythosEncounters();renderList();
@@ -12498,14 +12602,14 @@ function rollAllTaste(){
  if(!current)return;
  current.taste=current.taste&&typeof current.taste==='object'?current.taste:{};
  const values={
-   acid:Math.floor(Math.random()*100)+1,
-   bitter:Math.floor(Math.random()*100)+1,
    sweet:Math.floor(Math.random()*100)+1,
    spicy:Math.floor(Math.random()*100)+1,
+   bitter:Math.floor(Math.random()*100)+1,
+   acid:Math.floor(Math.random()*100)+1,
    salty:Math.floor(Math.random()*100)+1
  };
  Object.assign(current.taste,values);
- const map={acid:'tasteAcid',bitter:'tasteBitter',sweet:'tasteSweet',spicy:'tasteSpicy',salty:'tasteSalty'};
+ const map={sweet:'tasteSweet',spicy:'tasteSpicy',bitter:'tasteBitter',acid:'tasteAcid',salty:'tasteSalty'};
  for(const [key,fieldName] of Object.entries(map)){
    const field=$('editor')?.elements?.[fieldName];
    if(field)field.value=values[key];
@@ -13365,7 +13469,7 @@ async function renderSessionPL(){
 
      return `<tr class="${r.unlinked?'session-unlinked-row':''}" data-fill-index="${rowIndex}" data-report-key="${esc(r.reportKey)}" data-source="${esc(r.source)}" data-char-id="${esc(r.charId||'')}" data-scenario-id="${esc(r.scenarioId||'')}">
        <td class="col-no"><span class="session-edition-badge">${esc(r.edition||'6')}版</span>${esc(r.no)}</td>
-       <td class="col-date">${esc(r.date||'—')}</td>
+       <td class="col-date">${esc((r.date||'—')+(r.time?' '+r.time:''))}</td>
        <td class="col-link">${sessionLinkCell(r.url)}</td>
        <td class="col-title">${esc(r.title)}</td>
        <td class="col-uchi"><div class="session-fill-cell">
@@ -13638,6 +13742,88 @@ async function addPlSessionToCharacter(){
  await renderReport();
 }
 
+
+function kpIcsUnescape(value){
+ return String(value||'').replace(/\\n/gi,'\n').replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\\\/g,'\\');
+}
+function kpIcsDateValue(raw,params){
+ const v=String(raw||'').trim();
+ if(/^\d{8}$/.test(v))return {date:`${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}`,time:''};
+ const m=v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);
+ if(!m)return null;
+ let date=`${m[1]}-${m[2]}-${m[3]}`,time=`${m[4]}:${m[5]}`;
+ if(m[7]){
+   const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)));
+   date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+   time=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+ }
+ return {date,time};
+}
+function parseKpIcs(text){
+ const lines=String(text||'').replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
+ const unfolded=[];
+ lines.forEach(line=>{if(/^[ \t]/.test(line)&&unfolded.length)unfolded[unfolded.length-1]+=line.slice(1);else unfolded.push(line)});
+ const events=[];let cur=null;
+ unfolded.forEach(line=>{
+   if(line==='BEGIN:VEVENT'){cur={};return}
+   if(line==='END:VEVENT'){if(cur)events.push(cur);cur=null;return}
+   if(!cur)return;
+   const i=line.indexOf(':');if(i<0)return;
+   const left=line.slice(0,i),value=line.slice(i+1),parts=left.split(';'),key=parts.shift().toUpperCase();
+   const params={};parts.forEach(p=>{const j=p.indexOf('=');if(j>0)params[p.slice(0,j).toUpperCase()]=p.slice(j+1)});
+   if(key==='DTSTART')cur.start=kpIcsDateValue(value,params);
+   if(key==='SUMMARY')cur.title=kpIcsUnescape(value).trim();
+   if(key==='UID')cur.uid=value.trim();
+ });
+ return events.filter(e=>e.start&&e.title).map(e=>({...e,date:e.start.date,time:e.start.time}));
+}
+function kpIcsKey(e){
+ return `${String(e.date||'').trim()}|${String(e.title||'').trim().toLocaleLowerCase().replace(/\s+/g,' ')}`;
+}
+let kpIcsPending=[];
+function renderKpIcsPreview(){
+ const host=$('kpIcsPreview');if(!host)return;
+ const from=$('kpIcsFrom').value,to=$('kpIcsTo').value;
+ const existing=new Set((appData.kpSessions||[]).map(kpIcsKey));
+ const seen=new Set();
+ const rows=kpIcsPending.filter(e=>e.date>=from&&e.date<=to&&!existing.has(kpIcsKey(e))&&!seen.has(kpIcsKey(e))&&seen.add(kpIcsKey(e)));
+ if(!kpIcsPending.length){host.classList.add('hidden');host.innerHTML='';return}
+ host.classList.remove('hidden');
+ host.innerHTML=`<div class="kp-ics-message">${rows.length}件の未登録予定が見つかりました。追加しない予定のチェックを外してください。</div>
+ <div class="kp-ics-preview-list">${rows.map((e,i)=>`<label class="kp-ics-preview-item"><input type="checkbox" class="kp-ics-check" data-index="${i}" checked><span>${esc(e.date)}${e.time?' '+esc(e.time):''}</span><strong>${esc(e.title)}</strong></label>`).join('')||'<div class="kp-ics-message">指定期間に未登録の予定はありません。</div>'}</div>
+ <div class="kp-ics-actions"><button type="button" class="btn primary small" id="kpIcsAddSelected" ${rows.length?'':'disabled'}>チェックした予定をKP SESSIONに追加</button><span class="kp-ics-message">${kpIcsPending.length}件をファイルから読み込みました</span></div>`;
+ const addBtn=$('kpIcsAddSelected');
+ if(addBtn)addBtn.onclick=()=>{
+   const selected=[...host.querySelectorAll('.kp-ics-check:checked')].map(x=>rows[Number(x.dataset.index)]).filter(Boolean);
+   if(!selected.length){alert('追加する予定を選択してください。');return}
+   const edition=$('sessionEditionFilter')?.value||'6';
+   selected.forEach(e=>{
+     const rec={id:uid(),no:nextKPSessionNo(),date:e.date,time:e.time||'',title:e.title,yoso:'',edition,source:'ics',icsUid:e.uid||'',edited:false,draft:false};
+     appData.kpSessions.push(rec);
+   });
+   saveAppData();renderSessionHub();
+   kpIcsPending=[];
+   $('kpIcsFile').value='';
+   $('kpIcsPreview').classList.add('hidden');
+   alert(`${selected.length}件をKP SESSIONに追加しました。`);
+ };
+}
+function initKpIcsImport(){
+ const today=new Date(),end=new Date(today);end.setFullYear(end.getFullYear()+1);
+ const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ $('kpIcsFrom').value=fmt(today);$('kpIcsTo').value=fmt(end);
+ $('kpIcsFrom').onchange=renderKpIcsPreview;$('kpIcsTo').onchange=renderKpIcsPreview;
+ $('kpIcsFile').onchange=async e=>{
+   const file=e.target.files?.[0];if(!file)return;
+   try{
+     const parsed=parseKpIcs(await file.text());
+     kpIcsPending=parsed;
+     renderKpIcsPreview();
+     if(!parsed.length)alert('ICSファイルから予定を読み取れませんでした。');
+   }catch(err){console.error(err);alert('ICSファイルを読み込めませんでした。')}
+ };
+}
+
 function nextKPSessionNo(){
  const used=new Set(appData.kpSessions.map(x=>Number(String(x.no||'').replace(/\D/g,''))).filter(Boolean));
  let n=1;while(used.has(n))n++;
@@ -13662,7 +13848,7 @@ function renderSessionKP(){
            <select data-field="edition"><option value="6" ${r.edition==='6'?'selected':''}>6版</option><option value="7" ${r.edition==='7'?'selected':''}>7版</option></select>
            <span class="session-auto-no">${esc(r.no||'—')}</span>
          </div></td>
-         <td class="col-date"><input data-field="date" type="date" min="1000-01-01" max="9999-12-31" value="${esc(normalizeScenarioDate(r.date||''))}"></td>
+         <td class="col-date"><input data-field="date" type="date" min="1000-01-01" max="9999-12-31" value="${esc(normalizeScenarioDate(r.date||''))}"><input data-field="time" type="time" value="${esc(r.time||'')}" aria-label="時刻"></td>
          <td class="col-link"><span class="session-link disabled">—</span></td>
          <td class="col-title"><input data-field="title" value="${esc(r.title||'')}"></td>
          <td class="col-uchi">—</td>
@@ -14013,11 +14199,13 @@ async function renderBirthCalendar(){
  });
 }
 
+// Values are stored by semantic key. Reordering this list changes presentation only,
+// so existing characters keep each value attached to its original taste.
 const TASTE_KEYS=[
- ['acid','酸'],
- ['bitter','苦'],
  ['sweet','甘'],
  ['spicy','辛'],
+ ['bitter','苦'],
+ ['acid','酸'],
  ['salty','鹹']
 ];
 function clampTasteValue(value){
@@ -14038,7 +14226,7 @@ async function saveTasteValue(characterId,key,value){
  if(current&&current.id===ch.id){
    current.taste=current.taste&&typeof current.taste==='object'?current.taste:{};
    current.taste[key]=ch.taste[key];
-   const fieldMap={acid:'tasteAcid',bitter:'tasteBitter',sweet:'tasteSweet',spicy:'tasteSpicy',salty:'tasteSalty'};
+   const fieldMap={sweet:'tasteSweet',spicy:'tasteSpicy',bitter:'tasteBitter',acid:'tasteAcid',salty:'tasteSalty'};
    const field=$('editor')?.elements?.[fieldMap[key]];
    if(field)field.value=ch.taste[key];
  }
@@ -16219,6 +16407,14 @@ function closeReportLightbox(){
  document.body.classList.remove('report-lightbox-open');
 }
 let pendingReportImageKey='';
+let pendingReportImageMonth='undated';
+let pendingReportImageImportMonth='';
+function reportImageMonthKeyForId(id){
+ const row=reportRowCache?.get(String(id||''));
+ if(!row?.date)return 'undated';
+ const parts=reportDateParts(row.date);
+ return parts.month?`${parts.year}-${String(Number(parts.month)).padStart(2,'0')}`:'undated';
+}
 function closeReportImageEditor(){
  pendingReportImageKey='';
  $('reportImageEditorModal').classList.add('hidden');
@@ -16230,10 +16426,15 @@ async function saveReportImageBlob(blob){
  return await new Promise(resolve=>{
    const reader=new FileReader();
    reader.onload=async()=>{
-     await putReportImage({id:pendingReportImageKey,data:reader.result,updatedAt:new Date().toISOString()});
-     closeReportImageEditor();
-     await renderReport();
-     resolve(true);
+     try{
+       await putReportImage({id:pendingReportImageKey,month:pendingReportImageMonth,data:reader.result,updatedAt:new Date().toISOString()});
+       closeReportImageEditor();
+       await renderReport();
+       resolve(true);
+     }catch(err){
+       $('reportImageEditorStatus').textContent='自分用画像を保存できませんでした：'+(err?.message||err);
+       resolve(false);
+     }
    };
    reader.onerror=()=>resolve(false);
    reader.readAsDataURL(blob);
@@ -16241,9 +16442,47 @@ async function saveReportImageBlob(blob){
 }
 function chooseReportImage(key){
  pendingReportImageKey=key;
+ pendingReportImageMonth=reportImageMonthKeyForId(key);
  $('reportImageEditorStatus').textContent='';
  $('reportImageEditorModal').classList.remove('hidden');
  setTimeout(()=>$('reportPasteZone').focus(),0);
+}
+async function exportPrivateReportMonth(monthKey){
+ try{
+   const images=(await allPrivateReportImages()).filter(x=>(x.month||'undated')===monthKey);
+   if(!images.length){alert('この月に保存済みの自分用画像はありません。');return}
+   const payload={
+     format:'CHARACTER DATABASE PRIVATE REPORT IMAGES',version:1,month:monthKey,
+     images:images.map(x=>({id:x.id,data:x.data,updatedAt:x.updatedAt||''}))
+   };
+   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download=`report_images_${monthKey==='undated'?'undated':monthKey}.json`;
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(err){alert('月別画像の保存に失敗しました：'+(err?.message||err))}
+}
+function chooseReportMonthImageImport(monthKey){
+ pendingReportImageImportMonth=monthKey;
+ const input=$('reportMonthImageImportInput');
+ if(!input)return;
+ input.value='';input.click();
+}
+async function importPrivateReportMonth(file,expectedMonth){
+ if(!file)return;
+ try{
+   const text=await file.text();
+   const payload=JSON.parse(text);
+   if(payload?.format!=='CHARACTER DATABASE PRIVATE REPORT IMAGES'||payload.version!==1||!Array.isArray(payload.images))
+     throw new Error('月別画像バックアップの形式が違います。');
+   if(String(payload.month||'')!==String(expectedMonth||''))
+     throw new Error('選択中の月とバックアップの月が一致しません。');
+   const images=payload.images.filter(x=>x&&x.id&&String(x.data||'').startsWith('data:image/'));
+   if(!images.length)throw new Error('復元できる画像がありません。');
+   if(!confirm(`${expectedMonth==='undated'?'日付未設定':expectedMonth} の画像 ${images.length}枚を自分用領域に復元します。同じ記録の画像は上書きされます。`))return;
+   for(const img of images)await putPrivateReportImage({...img,month:expectedMonth});
+   await renderReport();
+   alert(`${images.length}枚の画像を復元しました。この端末・ブラウザ内だけに保存されています。`);
+ }catch(err){alert('月別画像の復元に失敗しました：'+(err?.message||err))}
 }
 async function handleReportImagePaste(e){
  if($('reportImageEditorModal').classList.contains('hidden')||!pendingReportImageKey)return;
@@ -16276,6 +16515,13 @@ async function renderReport(){
  const allRows=await collectReportRows();
  const imageRows=await allReportImages();
  const imageMap=new Map(imageRows.map(x=>[x.id,x.data]));
+ const canManagePrivateImages=!(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode());
+ const privateImageRows=canManagePrivateImages?await allPrivateReportImages():[];
+ const privateImageCountByMonth=new Map();
+ privateImageRows.forEach(img=>{
+   const key=img.month||'undated';
+   privateImageCountByMonth.set(key,(privateImageCountByMonth.get(key)||0)+1);
+ });
 
  const pcInput=$('reportPcFilter');
  reportPcCandidates=[...new Set(allRows.map(x=>x.uchi).filter(x=>x&&x!=='—'))].sort((a,b)=>a.localeCompare(b,'ja'));
@@ -16326,8 +16572,19 @@ async function renderReport(){
        <span class="report-year-count">${count}件</span>
      </button>
      <div class="report-year-body${collapsed?' hidden':''}">
-     ${months.map(g=>`<div class="report-month">
-       <h4>${g.month?`${esc(g.month)}月`:'日付未設定'} <span>${g.rows.length}件</span></h4>
+     ${months.map(g=>{
+       const monthKey=g.month?`${g.year}-${String(Number(g.month)).padStart(2,'0')}`:'undated';
+       const privateCount=privateImageCountByMonth.get(monthKey)||0;
+       return `<div class="report-month">
+       <h4 class="report-month-heading">
+         <span>${g.month?`${esc(g.month)}月`:'日付未設定'}</span>
+         <span class="report-month-heading-count">${g.rows.length}件</span>
+         ${canManagePrivateImages?`<span class="report-month-private-count">自分用 ${privateCount}枚</span>
+         <span class="report-month-image-actions">
+           <button type="button" class="btn small" data-report-month-export="${esc(monthKey)}" ${privateCount?'':'disabled'}>画像のみ保存</button>
+           <button type="button" class="btn small" data-report-month-import="${esc(monthKey)}">画像を復元</button>
+         </span>`:''}
+       </h4>
        <div class="report-cards">${g.rows.map(r=>{
          const img=imageMap.get(r.reportKey)||r.reportImage||'';
          const imgUrls=reportImageUrls(img);
@@ -16350,7 +16607,8 @@ async function renderReport(){
            <div class="report-yoso">${esc(r.yoso||'')}</div>
          </article>`;
        }).join('')}</div>
-     </div>`).join('')}
+     </div>`;
+     }).join('')}
      </div>
    </section>`;
  }).join('');
@@ -16362,6 +16620,12 @@ async function renderReport(){
      else collapsedReportYears.add(year);
      renderReport();
    };
+ });
+ grid.querySelectorAll('[data-report-month-export]').forEach(btn=>{
+   btn.onclick=()=>exportPrivateReportMonth(btn.dataset.reportMonthExport||'undated');
+ });
+ grid.querySelectorAll('[data-report-month-import]').forEach(btn=>{
+   btn.onclick=()=>chooseReportMonthImageImport(btn.dataset.reportMonthImport||'undated');
  });
 
  grid.querySelectorAll('.report-image-button img').forEach(img=>{
@@ -17780,9 +18044,9 @@ function showViewer(){
 async function exportBackup(){
  await ensureDbReady();
  const data=await all();
- const reportImages=await allReportImages();
+ const reportImages=await allSharedReportImages();
  {
-   const blob=new Blob([JSON.stringify({format:'CHARACTER DATABASE',version:'7.12.39',characters:data,appData,reportImages},null,2)],{type:'application/json'});
+   const blob=new Blob([JSON.stringify({format:'CHARACTER DATABASE',version:'7.12.41',characters:data,appData,reportImages},null,2)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='character_database_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
  }
 }
@@ -17812,7 +18076,7 @@ function importBackup(file){
        saveAppData();
      }
      if(Array.isArray(j.reportImages)){
-       for(const img of j.reportImages)await putReportImage(img);
+       for(const img of j.reportImages)await putSharedReportImage(img);
      }
      alert('復元しました');
      renderList();
@@ -18871,9 +19135,10 @@ $('sessionDeduplicateBtn').onclick=deleteDuplicateSessionRecords;
 $('sessionCsvDownloadBtn').onclick=downloadDisplayedSessionCsv;
 $('sessionPlAddBtn').onclick=addPlSessionToCharacter;
 $('sessionDeleteAllBtn').onclick=deleteAllSessionRecords;
+initKpIcsImport();
 $('addKPSessionBtn').onclick=()=>{
  const edition=$('sessionEditionFilter').value||'6';
- const rec={id:uid(),no:nextKPSessionNo(),date:'',title:'',yoso:'',edition,source:'manual',edited:true,draft:true};
+ const rec={id:uid(),no:nextKPSessionNo(),date:'',time:'',title:'',yoso:'',edition,source:'manual',edited:true,draft:true};
  appData.kpSessions.push(rec);
  editingKPSessionIds.add(rec.id);
  saveAppData();
@@ -19069,6 +19334,12 @@ $('characterShareOpenBtn').onclick=()=>{
 };
 
 $('reportImageChooseFileBtn').onclick=()=>$('reportImageFileInput').click();
+$('reportMonthImageImportInput').onchange=async e=>{
+ const file=e.target.files?.[0];
+ const month=pendingReportImageImportMonth;
+ e.target.value='';pendingReportImageImportMonth='';
+ if(file)await importPrivateReportMonth(file,month);
+};
 $('reportImageFileInput').onchange=async e=>{
  const file=e.target.files?.[0];
  if(file)await saveReportImageBlob(file);
