@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.42</title>
+<title>CHARACTER DATABASE v7.12.43</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9134,6 +9134,17 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
  .mythos-add-row{grid-template-columns:minmax(0,1fr) auto}
 }
 
+
+/* Tekey direct character send */
+.tekey-send-panel{margin-top:9px;padding:10px;border:1px solid #dce2e8;border-radius:8px;background:#f8fafb;display:grid;gap:8px}
+.tekey-send-panel .tekey-send-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tekey-send-panel label{display:grid;gap:4px;font-size:10px;color:#53606d;font-weight:650}
+.tekey-send-panel input{min-width:0;padding:7px 8px;font-size:12px}
+.tekey-send-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tekey-send-status{font-size:11px;color:var(--muted);line-height:1.5}
+.tekey-send-status.error{color:#9b3535}
+@media(max-width:600px){.tekey-send-panel .tekey-send-fields{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body class="public-route-loading">
@@ -9281,6 +9292,18 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
                 <button type="button" class="btn small" id="copyPieceJsonBtn">駒を出力</button>
               </div>
               <div id="copyStatus" class="copy-status"></div>
+
+              <div class="tekey-send-panel" id="tekeySendPanel">
+                <strong style="font-size:12px">Tekeyへ駒を送信</strong>
+                <div class="tekey-send-fields">
+                  <label>ルームID<input id="tekeyRoomId" autocomplete="off" placeholder="TekeyのルームID"></label>
+                  <label>パスワード<input id="tekeyRoomPassword" type="password" autocomplete="new-password" placeholder="ルームパスワード"></label>
+                </div>
+                <div class="tekey-send-actions">
+                  <button type="button" class="btn small" id="sendToTekeyBtn">Tekeyへ送信</button>
+                  <span class="tekey-send-status" id="tekeySendStatus" aria-live="polite">APIキーは「公開同期」設定で登録してください。</span>
+                </div>
+              </div>
               <div id="profileUpdatedAt" class="profile-updated-at"></div>
             </div>
           </div>
@@ -10130,6 +10153,11 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
       <label>Supabase Publishable key
         <input class="control" id="onlineSupabaseKey" placeholder="sb_publishable_...">
       </label>
+
+      <label>Tekey APIキー（このブラウザ内だけに保存）
+        <input class="control" id="tekeyApiKeyInput" type="password" autocomplete="off" placeholder="Tekeyから発行されたAPIキー">
+        <span class="note">クラウド同期・通常バックアップには含めません。保存したブラウザからTekey送信に使用します。</span>
+      </label>
       <label>Dataset ID
         <div class="online-secret-row">
           <input class="control" id="onlineDatasetId" readonly>
@@ -10186,7 +10214,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.42';
+const PUBLIC_VIEWER_VERSION='7.12.43';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -10789,6 +10817,7 @@ function fillOnlineSyncForm(){
  $('onlineShareBaseUrl').value=getSavedShareBaseUrl();
  $('onlineSupabaseUrl').value=cfg.supabaseUrl||'';
  $('onlineSupabaseKey').value=cfg.publishableKey||'';
+ $('tekeyApiKeyInput').value=getTekeyApiKey();
  $('onlineDatasetId').value=cfg.datasetId||'';
  $('onlineOwnerSecret').value=cfg.ownerSecret||'';
  $('onlineViewerSecret').value=cfg.viewerSecret||'';
@@ -10819,6 +10848,9 @@ function saveOnlineSyncForm(){
  if(base)localStorage.setItem(SHARE_BASE_URL_KEY,base);
  else localStorage.removeItem(SHARE_BASE_URL_KEY);
  const cfg=collectOnlineSyncForm();
+ const tekeyKey=String($('tekeyApiKeyInput')?.value||'').trim();
+ if(tekeyKey)localStorage.setItem(TEKEY_API_KEY_STORAGE,tekeyKey);
+ else localStorage.removeItem(TEKEY_API_KEY_STORAGE);
  if($('onlineSupabaseUrl').value.trim()&&!cfg.supabaseUrl)throw new Error('Supabase Project URLが正しくありません。');
  saveOnlineSyncConfigValue(cfg);
  $('onlineShareBaseUrl').value=base;
@@ -19352,7 +19384,69 @@ document.addEventListener('paste',e=>{
  if(!$('reportImageEditorModal').classList.contains('hidden') && e.target!==$('reportPasteZone'))handleReportImagePaste(e);
 });
 
+
+const TEKEY_API_KEY_STORAGE='characterDatabaseTekeyApiKeyV1';
+function getTekeyApiKey(){
+ try{return String(localStorage.getItem(TEKEY_API_KEY_STORAGE)||'').trim()}catch(_){return ''}
+}
+async function sendCurrentCharacterToTekey(){
+ const status=$('tekeySendStatus');
+ const button=$('sendToTekeyBtn');
+ const setStatus=(message,isError=false)=>{if(status){status.textContent=message;status.classList.toggle('error',!!isError)}};
+ if(!current){setStatus('送信する探索者を選択してください。',true);return}
+ const apikey=getTekeyApiKey();
+ const room=String($('tekeyRoomId')?.value||'').trim();
+ const password=String($('tekeyRoomPassword')?.value||'');
+ if(!apikey){setStatus('先に「公開同期」設定でTekey APIキーを保存してください。',true);return}
+ if(!room||!password){setStatus('ルームIDとパスワードを入力してください。',true);return}
+ if(button)button.disabled=true;
+ setStatus('Tekeyへ送信しています…');
+ try{
+   syncFormToModel();
+   let shareUrl='';
+   try{shareUrl=await buildCharacterShareUrl(current)}catch(err){console.warn('Tekey送信用共有URLを作成できませんでした',err)}
+   const piece=JSON.parse(pieceJsonText(shareUrl)).data;
+   const stat=(piece.status||[]).reduce((o,x)=>(o[x.label]=x,o),{});
+   const image=characterProfileImages(current)[0]||current.thumbnail||'';
+   const imageUrl=/^https?:\/\//i.test(String(image))?String(image):'';
+   const info=[piece.memo||'',piece.commands?`チャットパレット\n${piece.commands}`:''].filter(Boolean).join('\n\n');
+   const values=[
+     `HP:${Number(stat.HP?.value)||0}:${Number(stat.HP?.max)||0}`,
+     `MP:${Number(stat.MP?.value)||0}:${Number(stat.MP?.max)||0}`,
+     `SAN:${Number(stat.SAN?.value)||0}:${Number(stat.SAN?.max)||0}`
+   ].join(',');
+   const params=new URLSearchParams({
+     apikey,command:'addCharacter',room,password,
+     name:piece.name||'名前未設定',
+     initiative:String(Number(piece.initiative)||0),
+     info,values
+   });
+   if(shareUrl)params.set('url',shareUrl);
+   if(imageUrl)params.set('image',imageUrl);
+   const response=await fetch('https://tekey.jp/api',{
+     method:'POST',
+     headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+     body:params.toString()
+   });
+   const raw=await response.text();
+   let result={};
+   try{result=raw?JSON.parse(raw):{}}catch(_){result={message:raw}}
+   if(!response.ok||result.result!=='OK'){
+     const detail=result.message||result.result||result.error||`HTTP ${response.status}`;
+     throw new Error(detail);
+   }
+   setStatus(`「${piece.name||'名前未設定'}」をTekeyへ送信しました。`);
+ }catch(err){
+   console.error('Tekey send failed',err);
+   const message=String(err?.message||err);
+   if(/failed to fetch|networkerror|load failed/i.test(message)){
+     setStatus('通信に失敗しました。Tekey APIのCORS制限、接続環境、またはブラウザの通信制限を確認してください。',true);
+   }else{setStatus(`送信できませんでした：${message}`,true)}
+ }finally{if(button)button.disabled=false}
+}
+
 $('copyChatPaletteBtn').onclick=()=>{if(current)copyPlainText(chatPaletteText(),'チャットパレットをコピーしました')};
+$('sendToTekeyBtn').onclick=sendCurrentCharacterToTekey;
 $('copyPieceJsonBtn').onclick=async()=>{
  if(!current)return;
  syncFormToModel();
