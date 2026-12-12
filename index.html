@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.45</title>
+<title>CHARACTER DATABASE v7.12.46</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -7461,7 +7461,6 @@ body.public-mobile-editor .mobile-editor-create-panel .btn{
   min-height:66px!important;
   margin-bottom:10px!important;
 }
-.task-cal-pill.lane-today i{background:#e34b55!important}
 .task-cal-pill.lane-next i{background:#e5a236!important}
 .task-cal-pill.lane-soon i{background:#e28a38!important}
 .task-cal-pill.lane-backlog i{background:#40a6d8!important}
@@ -7481,7 +7480,6 @@ body.public-mobile-editor .mobile-editor-create-panel .btn{
   overflow:hidden!important;
   background:#f7f9fa!important;
 }
-.task-lane-today .task-lane-head{background:#fde2e5!important}
 .task-lane-next .task-lane-head{background:#fff0d7!important}
 .task-lane-soon .task-lane-head{background:#ffead8!important}
 .task-lane-backlog .task-lane-head{background:#e1f2fb!important}
@@ -9738,7 +9736,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
             <button type="button" class="btn task-refresh-btn" id="taskRebucketBtn">TASKを更新</button>
             <button type="button" class="btn danger task-selection-delete" id="taskDeleteSelectedBtn" disabled>選択削除</button>
             <span class="task-selected-count" id="taskSelectedCount">0件選択</span>
-            <span class="task-sync-note">SESSIONから追加＝未登録のみ。TASKを更新＝NEXT/SOON/BACKLOG/SOMEDAYを日付で再配置し、各カンバン内を日付順に並べ替え。TODAY/DONEの所属は触りません。</span>
+            <span class="task-sync-note">SESSIONから追加＝未登録のみ。TASKを更新＝NEXT/SOON/BACKLOG/SOMEDAYを日付で再配置し、各カンバン内を日付順に並べ替え。DONEの所属は触りません。</span>
           </div>
 
           <div class="task-calendar-strip" id="taskCalendarStrip"></div>
@@ -10216,7 +10214,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.45';
+const PUBLIC_VIEWER_VERSION='7.12.46';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -14510,7 +14508,6 @@ function taskRoomCycle(rec){
 function taskRecordKey(rec){return `${rec.role}|${rec.date}|${normalizeSessionDuplicateText(rec.title)}`}
 function defaultTaskLanes(){
  return [
-   {id:'today',icon:'🔥',label:'TODAY'},
    {id:'next',icon:'⏳',label:'NEXT'},
    {id:'soon',icon:'🔜',label:'SOON'},
    {id:'backlog',icon:'📦',label:'BACKLOG'},
@@ -14524,7 +14521,7 @@ function normalizeTaskLaneConfig(){
  const out=[],seen=new Set();
  for(const raw of source){
    const id=String(raw?.id||'').trim();
-   if(!id||seen.has(id)||id==='bucket')continue;
+   if(!id||seen.has(id)||id==='bucket'||id==='today')continue;
    const fallback=defaults.find(x=>x.id===id);
    out.push({id,icon:String(raw?.icon||fallback?.icon||'🗂️'),label:String(raw?.label||fallback?.label||'KANBAN').trim()||'KANBAN'});
    seen.add(id);
@@ -14537,7 +14534,7 @@ function normalizeTaskLaneConfig(){
  return out;
 }
 function taskNormalizeLane(value){
- return ['today','next','soon','backlog','someday','done'].includes(value)?value:'today';
+ return ['next','soon','backlog','someday','done'].includes(value)?value:'someday';
 }
 function taskNormalizeRecord(rec={}){
  const role=['KP','PL','KPPL'].includes(rec.role)?rec.role:'PL';
@@ -14689,7 +14686,7 @@ function rebucketTaskByDate(showMessage=true){
  const reordered=sortTaskLanesByDate();
  if(removed||moved||reordered)saveAppData();
  if(showMessage){
-   alert(`TASKを更新しました。\n列移動 ${moved}件 / 過去日付の削除 ${removed}件\n各カンバン内を日付の古い順に並べ替えました。\nTODAY・DONEの所属、未/済/-・メモは変更していません。`);
+   alert(`TASKを更新しました。\n列移動 ${moved}件 / 過去日付の削除 ${removed}件\n各カンバン内を日付の古い順に並べ替えました。\nDONEの所属、未/済/-・メモは変更していません。`);
  }
  return {moved,removed,reordered};
 }
@@ -14830,7 +14827,6 @@ function bindTaskBucketInteractions(editable){
 }
 function taskLaneMeta(){
  return [
-   ['today','🔥','TODAY'],
    ['next','⏳','NEXT'],
    ['soon','🔜','SOON'],
    ['backlog','📦','BACKLOG'],
@@ -15706,7 +15702,7 @@ async function renderTaskHub(){
  let migrated=!!removed;
 
  // v7.12.1 once placed legacy SESSION tasks in TODAY.
- // v7.12.3 repairs those exact SESSION matches once. After this, TODAY is manual-only.
+ // v7.12.3 repaired those SESSION matches; v7.12.46 removes the obsolete TASK lane.
  if(Number(appData.taskRulesVersion||0)<3){
    const sessions=await collectUpcomingTaskSessions();
    const sessionKeys=new Set(sessions.map(taskRecordKey));
@@ -15722,6 +15718,19 @@ async function renderTaskHub(){
      }
    }
    appData.taskRulesVersion=3;
+   migrated=true;
+ }
+ // v7.12.46: TASKのTODAY列を廃止し、既存カードを予定日に応じて4区分へ移行。
+ if(Number(appData.taskRulesVersion||0)<4){
+   for(const rec of appData.taskRecords){
+     if(rec.lane==='today'){
+       rec.lane=taskLaneForNewSession(String(rec.date||''));
+       rec.updatedAt=new Date().toISOString();
+       migrated=true;
+     }
+   }
+   sortTaskLanesByDate();
+   appData.taskRulesVersion=4;
    migrated=true;
  }
  if(migrated)saveAppData();
