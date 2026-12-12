@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.43</title>
+<title>CHARACTER DATABASE v7.12.45</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -7154,7 +7154,7 @@ body.session-fill-dragging{
 }
 .task-board{
   display:grid;
-  grid-template-columns:repeat(5,minmax(170px,1fr));
+  grid-template-columns:repeat(6,minmax(170px,1fr));
   gap:10px;
   align-items:start;
   padding-bottom:26px;
@@ -7463,6 +7463,7 @@ body.public-mobile-editor .mobile-editor-create-panel .btn{
 }
 .task-cal-pill.lane-today i{background:#e34b55!important}
 .task-cal-pill.lane-next i{background:#e5a236!important}
+.task-cal-pill.lane-soon i{background:#e28a38!important}
 .task-cal-pill.lane-backlog i{background:#40a6d8!important}
 .task-cal-pill.lane-someday i{background:#8b98a2!important}
 .task-cal-pill.lane-done i{background:#1f9a65!important}
@@ -7482,6 +7483,7 @@ body.public-mobile-editor .mobile-editor-create-panel .btn{
 }
 .task-lane-today .task-lane-head{background:#fde2e5!important}
 .task-lane-next .task-lane-head{background:#fff0d7!important}
+.task-lane-soon .task-lane-head{background:#ffead8!important}
 .task-lane-backlog .task-lane-head{background:#e1f2fb!important}
 .task-lane-someday .task-lane-head{background:#edf0f3!important}
 .task-lane-done .task-lane-head{background:#dff3e8!important}
@@ -8744,7 +8746,7 @@ body.public-mobile-editor .memo-drag-hint{
 /* v7.12.20 -------------------------------------------------------- */
 /* REMIND > TASK: left-side BUCKET / free-form TODO list. */
 .task-board-v712{
-  grid-template-columns:minmax(220px,1.08fr) repeat(5,minmax(185px,1fr))!important;
+  grid-template-columns:minmax(220px,1.08fr) repeat(6,minmax(185px,1fr))!important;
 }
 .task-bucket-lane{
   min-width:0;
@@ -8804,10 +8806,10 @@ body.public-mobile-editor .memo-drag-hint{
   font:inherit;font-size:10px;line-height:1.4;
 }
 @media(max-width:1180px){
-  .task-board-v712{grid-template-columns:245px repeat(5,235px)!important;overflow-x:auto!important}
+  .task-board-v712{grid-template-columns:245px repeat(6,235px)!important;overflow-x:auto!important}
 }
 @media(max-width:700px){
-  .task-board-v712{grid-template-columns:minmax(250px,84vw) repeat(5,minmax(250px,84vw))!important}
+  .task-board-v712{grid-template-columns:minmax(250px,84vw) repeat(6,minmax(250px,84vw))!important}
   .task-bucket-lane,.task-lane{scroll-snap-align:start}
 }
 
@@ -8876,7 +8878,7 @@ body.public-mobile-editor .memo-drag-hint{
 /* v7.12.22 -------------------------------------------------------- */
 /* REMIND: editable kanban names/order/additions. BUCKET stays fixed at far left. */
 .task-board-v712{
-  grid-template-columns:minmax(220px,1.08fr) repeat(var(--task-lane-count,5),minmax(185px,1fr))!important;
+  grid-template-columns:minmax(220px,1.08fr) repeat(var(--task-lane-count,6),minmax(185px,1fr))!important;
   overflow-x:auto!important;
 }
 .memo-board{
@@ -8904,11 +8906,11 @@ body.public-mobile-editor .memo-drag-hint{
 .kanban-lane-tools button:disabled{opacity:.28;cursor:default}
 .lane-add-toolbar{white-space:nowrap}
 @media(max-width:1180px){
-  .task-board-v712{grid-template-columns:245px repeat(var(--task-lane-count,5),235px)!important}
+  .task-board-v712{grid-template-columns:245px repeat(var(--task-lane-count,6),235px)!important}
   .memo-board{grid-template-columns:repeat(var(--memo-lane-count,5),235px)!important}
 }
 @media(max-width:700px){
-  .task-board-v712{grid-template-columns:minmax(250px,84vw) repeat(var(--task-lane-count,5),minmax(250px,84vw))!important}
+  .task-board-v712{grid-template-columns:minmax(250px,84vw) repeat(var(--task-lane-count,6),minmax(250px,84vw))!important}
   .memo-board{grid-template-columns:repeat(var(--memo-lane-count,5),minmax(250px,84vw))!important}
   .kanban-lane-tools button{width:28px;height:28px;min-width:28px;font-size:12px}
 }
@@ -8917,7 +8919,7 @@ body.public-mobile-editor .memo-drag-hint{
 /* v7.12.23 -------------------------------------------------------- */
 /* TASK returns to fixed kanban lanes. BUCKET stays fixed at far left. */
 .task-board-v712{
-  grid-template-columns:minmax(220px,1.08fr) repeat(5,minmax(185px,1fr))!important;
+  grid-template-columns:minmax(220px,1.08fr) repeat(6,minmax(185px,1fr))!important;
 }
 .task-lane-head{
   grid-template-columns:auto minmax(0,1fr) auto!important;
@@ -9736,7 +9738,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
             <button type="button" class="btn task-refresh-btn" id="taskRebucketBtn">TASKを更新</button>
             <button type="button" class="btn danger task-selection-delete" id="taskDeleteSelectedBtn" disabled>選択削除</button>
             <span class="task-selected-count" id="taskSelectedCount">0件選択</span>
-            <span class="task-sync-note">SESSIONから追加＝未登録のみ。TASKを更新＝NEXT/BACKLOG/SOMEDAYを日付で再配置し、各カンバン内を日付順に並べ替え。TODAY/DONEの所属は触りません。</span>
+            <span class="task-sync-note">SESSIONから追加＝未登録のみ。TASKを更新＝NEXT/SOON/BACKLOG/SOMEDAYを日付で再配置し、各カンバン内を日付順に並べ替え。TODAY/DONEの所属は触りません。</span>
           </div>
 
           <div class="task-calendar-strip" id="taskCalendarStrip"></div>
@@ -10214,7 +10216,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.43';
+const PUBLIC_VIEWER_VERSION='7.12.45';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -14474,8 +14476,12 @@ function taskAddDaysIso(dateIso,days){
  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
 }
 function taskAddMonthsIso(dateIso,months){
- const d=taskDateObj(dateIso)||new Date();
- d.setMonth(d.getMonth()+months);
+ const base=taskDateObj(dateIso)||new Date();
+ const monthIndex=base.getMonth()+months;
+ const year=base.getFullYear()+Math.floor(monthIndex/12);
+ const month=((monthIndex%12)+12)%12;
+ const lastDay=new Date(year,month+1,0).getDate();
+ const d=new Date(year,month,Math.min(base.getDate(),lastDay));
  const p=n=>String(n).padStart(2,'0');
  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
 }
@@ -14490,11 +14496,23 @@ function taskNormalizeStatus(value){
 }
 function taskStatusKind(value){return value==='済'?'done':value==='-'?'none':'pending'}
 function taskNextStatus(value){return value==='未'?'済':value==='済'?'-':'未'}
+// 部屋だけは色と連動：赤＝-、緑＝未／済。丸と「部屋」欄のどちらからも同じ順で切り替える。
+function taskNextRoomStatus(value){return value==='-'?'未':value==='未'?'済':'-'}
+function taskRoomColor(value){return taskNormalizeStatus(value)==='-'?'red':'green'}
+function taskRoomCycle(rec){
+ const next=taskNextRoomStatus(taskNormalizeStatus(rec.room));
+ rec.room=next;
+ rec.color=taskRoomColor(next);
+ rec.updatedAt=new Date().toISOString();
+ saveAppData();
+ renderTaskHub();
+}
 function taskRecordKey(rec){return `${rec.role}|${rec.date}|${normalizeSessionDuplicateText(rec.title)}`}
 function defaultTaskLanes(){
  return [
    {id:'today',icon:'🔥',label:'TODAY'},
    {id:'next',icon:'⏳',label:'NEXT'},
+   {id:'soon',icon:'🔜',label:'SOON'},
    {id:'backlog',icon:'📦',label:'BACKLOG'},
    {id:'someday',icon:'💤',label:'SOMEDAY'},
    {id:'done',icon:'✅',label:'DONE'}
@@ -14519,7 +14537,7 @@ function normalizeTaskLaneConfig(){
  return out;
 }
 function taskNormalizeLane(value){
- return ['today','next','backlog','someday','done'].includes(value)?value:'today';
+ return ['today','next','soon','backlog','someday','done'].includes(value)?value:'today';
 }
 function taskNormalizeRecord(rec={}){
  const role=['KP','PL','KPPL'].includes(rec.role)?rec.role:'PL';
@@ -14536,11 +14554,38 @@ function taskNormalizeRecord(rec={}){
 }
 function taskLaneForNewSession(date){
  const today=taskTodayIso();
- const twoWeeks=taskAddDaysIso(today,14);
- const twoMonths=taskAddMonthsIso(today,2);
- if(date>=today&&date<=twoWeeks)return 'next';
- if(date>twoWeeks&&date<=twoMonths)return 'backlog';
+ const nextEnd=taskAddDaysIso(today,14);
+ const soonEnd=taskAddMonthsIso(today,1);
+ const backlogEnd=taskAddMonthsIso(today,2);
+ if(date>=today&&date<=nextEnd)return 'next';
+ if(date>nextEnd&&date<=soonEnd)return 'soon';
+ if(date>soonEnd&&date<=backlogEnd)return 'backlog';
  return 'someday';
+}
+function taskDateLongLabel(dateIso){
+ const d=taskDateObj(dateIso);if(!d)return String(dateIso||'');
+ const p=n=>String(n).padStart(2,'0');
+ return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}(${['日','月','火','水','木','金','土'][d.getDay()]})`;
+}
+function confirmTaskScheduleBeforeImport(){
+ const today=taskTodayIso();
+ const nextEnd=taskAddDaysIso(today,14);
+ const soonStart=taskAddDaysIso(nextEnd,1);
+ const soonEnd=taskAddMonthsIso(today,1);
+ const backlogStart=taskAddDaysIso(soonEnd,1);
+ const backlogEnd=taskAddMonthsIso(today,2);
+ const somedayStart=taskAddDaysIso(backlogEnd,1);
+ const message=[
+   'SESSIONからTASKを追加する前に、日程設定を確認してください。',
+   '',
+   `NEXT：${taskDateLongLabel(today)} ～ ${taskDateLongLabel(nextEnd)}（今日から14日以内）`,
+   `SOON：${taskDateLongLabel(soonStart)} ～ ${taskDateLongLabel(soonEnd)}（15日後から1か月以内）`,
+   `BACKLOG：${taskDateLongLabel(backlogStart)} ～ ${taskDateLongLabel(backlogEnd)}（1か月超～2か月以内）`,
+   `SOMEDAY：${taskDateLongLabel(somedayStart)} 以降（2か月超）`,
+   '',
+   'この日程設定で、未登録のSESSIONをTASKに追加しますか？'
+ ].join('\n');
+ return confirm(message);
 }
 function nextTaskLaneOrder(lane){
  const orders=(appData.taskRecords||[])
@@ -14632,7 +14677,7 @@ function rebucketTaskByDate(showMessage=true){
  const removed=prunePastTaskRecords();
  let moved=0;
  for(const rec of appData.taskRecords||[]){
-   if(!['next','backlog','someday'].includes(rec.lane))continue;
+   if(!['next','soon','backlog','someday'].includes(rec.lane))continue;
    const target=taskLaneForNewSession(String(rec.date||''));
    if(rec.lane!==target){
      rec.lane=target;
@@ -14787,6 +14832,7 @@ function taskLaneMeta(){
  return [
    ['today','🔥','TODAY'],
    ['next','⏳','NEXT'],
+   ['soon','🔜','SOON'],
    ['backlog','📦','BACKLOG'],
    ['someday','💤','SOMEDAY'],
    ['done','✅','DONE']
@@ -14805,13 +14851,15 @@ function taskStatusButtonHtml(rec,field,label,editable){
  return `<div class="task-mini-status"><span>${esc(label)}</span><button type="button" class="task-status-toggle ${taskStatusKind(value)}" data-task-id="${esc(rec.id)}" data-task-field="${field}" ${editable?'':'disabled'}>${esc(value)}</button></div>`;
 }
 function taskCardHtml(rec,editable){
- const color=rec.color==='green'?'green':'red';
+ const color=taskRoomColor(rec.room);
+ const roomValue=taskNormalizeStatus(rec.room);
+ const roomHint=roomValue==='-'?'部屋：-（クリックで未）':roomValue==='未'?'部屋：未（クリックで済）':'部屋：済（クリックで-）';
  const mobileMove=editable&&isMobileEditorMode();
  return `<article class="task-kanban-card task-color-${color}${taskSelectedIds.has(rec.id)?' selected':''}" data-task-id="${esc(rec.id)}" draggable="${editable?'true':'false'}">
    <div class="task-card-top">
      ${editable?`<label class="task-select-box" title="選択"><input type="checkbox" data-task-select="${esc(rec.id)}" ${taskSelectedIds.has(rec.id)?'checked':''}><span></span></label>`:''}
      <span class="task-card-date">${esc(taskDateLabel(rec.date))}</span>
-     ${editable?`<button type="button" class="task-color-toggle ${color}" data-task-color-toggle="${esc(rec.id)}" title="${color==='green'?'赤に切り替え':'緑に切り替え'}" aria-label="カード色を切り替え"></button>`:''}
+     ${editable?`<button type="button" class="task-color-toggle ${color}" data-task-color-toggle="${esc(rec.id)}" title="${esc(roomHint)}" aria-label="${esc(roomHint)}"></button>`:''}
      ${editable?'<span class="task-drag-hint" title="ドラッグして移動">⠿</span>':''}
    </div>
    <div class="task-card-title">${esc(rec.title||'無題')}</div>
@@ -14969,10 +15017,7 @@ function bindTaskCardInteractions(editable){
      if(!editable)return;
      const rec=(appData.taskRecords||[]).find(r=>r.id===btn.dataset.taskColorToggle);
      if(!rec)return;
-     rec.color=rec.color==='green'?'red':'green';
-     rec.updatedAt=new Date().toISOString();
-     saveAppData();
-     renderTaskHub();
+     taskRoomCycle(rec);
    };
  });
 
@@ -14988,6 +15033,10 @@ function bindTaskCardInteractions(editable){
      if(!rec)return;
      const field=btn.dataset.taskField;
      if(!['cs','standing','diff','room'].includes(field))return;
+     if(field==='room'){
+       taskRoomCycle(rec);
+       return;
+     }
      rec[field]=taskNextStatus(taskNormalizeStatus(rec[field]));
      rec.updatedAt=new Date().toISOString();
      saveAppData();
@@ -15662,7 +15711,7 @@ async function renderTaskHub(){
    const sessions=await collectUpcomingTaskSessions();
    const sessionKeys=new Set(sessions.map(taskRecordKey));
    for(const rec of appData.taskRecords){
-     if(!['today','next','backlog','someday','done'].includes(rec.lane)){
+     if(!['today','next','soon','backlog','someday','done'].includes(rec.lane)){
        rec.lane=sessionKeys.has(taskRecordKey(rec))?taskLaneForNewSession(rec.date):'today';
        migrated=true;
        continue;
@@ -19183,7 +19232,7 @@ $('yosoSearchInput').oninput=renderYoso;
 
 $('taskRoleFilter').onchange=renderTaskHub;
 $('taskSearchInput').oninput=renderTaskHub;
-$('taskImportSessionBtn').onclick=async()=>{await syncTaskSessionsFromSession(true);await renderTaskHub();};
+$('taskImportSessionBtn').onclick=async()=>{if(!confirmTaskScheduleBeforeImport())return;await syncTaskSessionsFromSession(true);await renderTaskHub();};
 $('taskRebucketBtn').onclick=async()=>{rebucketTaskByDate(true);await renderTaskHub();};
 $('memoAddLaneBtn').onclick=addMemoLane;
 $('taskDeleteSelectedBtn').onclick=deleteSelectedTasks;
