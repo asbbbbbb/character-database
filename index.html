@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.46</title>
+<title>CHARACTER DATABASE v7.12.47</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9145,6 +9145,24 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
 .tekey-send-status.error{color:#9b3535}
 @media(max-width:600px){.tekey-send-panel .tekey-send-fields{grid-template-columns:1fr}}
 
+
+
+/* v7.12.47 -------------------------------------------------------- */
+/* REMIND > TASK: TODAY廃止後の5レーン構成に合わせ、各列を少し広げる。 */
+.task-board-v712{
+  grid-template-columns:minmax(235px,1.08fr) repeat(var(--task-lane-count,5),minmax(205px,1fr))!important;
+}
+@media(max-width:1180px){
+  .task-board-v712{
+    grid-template-columns:250px repeat(var(--task-lane-count,5),250px)!important;
+  }
+}
+@media(max-width:700px){
+  .task-board-v712{
+    grid-template-columns:minmax(250px,84vw) repeat(var(--task-lane-count,5),minmax(250px,84vw))!important;
+  }
+}
+
 </style>
 </head>
 <body class="public-route-loading">
@@ -10214,7 +10232,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.46';
+const PUBLIC_VIEWER_VERSION='7.12.47';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
