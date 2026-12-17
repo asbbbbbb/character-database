@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.48</title>
+<title>CHARACTER DATABASE v7.12.49</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9165,7 +9165,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
 
 
 
-/* v7.12.48 -------------------------------------------------------- */
+/* v7.12.49 -------------------------------------------------------- */
 /* SESSION: yoso予測候補を開いているセルを同じ列の後続行より前面に表示 */
 #sessionPLTable .session-table tr:has(.session-yoso-suggestions:not(.hidden)) td.col-yoso,
 #sessionKPTable .session-table tr:has(.session-yoso-suggestions:not(.hidden)) td.col-yoso{
@@ -10248,7 +10248,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.48';
+const PUBLIC_VIEWER_VERSION='7.12.49';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -12150,10 +12150,35 @@ async function renameYosoReferences(oldName,newName){
 async function persistCurrentScenarioChanges(){
  if(!current)return;
  syncFormToModel();
+ const storedBefore=(await all()).find(x=>x.id===current.id);
+ const oldLinkedIds=new Set((storedBefore?.scenarios||[])
+   .filter(sc=>sc?.sessionGroupId||sc?.sessionOwnerId)
+   .map(sc=>String(sc.sessionGroupId||sc.id||'')).filter(Boolean));
  for(const sc of current.scenarios||[])ensureYosoNames(sc.pcs||'');
  sortScenariosByDate(current.scenarios);
  current.updatedAt=new Date().toISOString();
  await put(structuredClone(current));
+
+ // SESSION由来の共有シナリオは、個人ページで編集・削除した場合も参加PCへ同期する。
+ const chars=(await all()).map(ensureShape);
+ const currentLinkedIds=new Set((current.scenarios||[])
+   .filter(sc=>sc?.sessionGroupId||sc?.sessionOwnerId)
+   .map(sc=>String(sc.sessionGroupId||sc.id||'')).filter(Boolean));
+ const removedIds=[...oldLinkedIds].filter(id=>!currentLinkedIds.has(id));
+ for(const id of removedIds)await removePLSessionScenarioCopies(chars,id);
+ for(const sc of current.scenarios||[]){
+   if(!(sc?.sessionGroupId||sc?.sessionOwnerId)||!sc.id)continue;
+   const owner=chars.find(ch=>ch.id===sc.sessionOwnerId)
+     ||chars.find(ch=>ch.id===current.id)
+     ||current;
+   sc.sessionOwnerId=owner.id;
+   sc.sessionGroupId=String(sc.sessionGroupId||sc.id);
+   sc.sessionUchi=String(owner.name||'名前未設定');
+   const resolution=resolvePLSessionParticipants(chars,owner,sc.pcs||'');
+   await savePLSessionScenarioCopies(chars,sc,owner,resolution.participants);
+ }
+ const latest=(await all()).find(x=>x.id===current.id);
+ if(latest)current=ensureShape(structuredClone(latest));
  renderHeader();
  renderList();
 }
@@ -13308,32 +13333,170 @@ function bindSessionYosoAutocomplete(input){
 
  renderChips();
 }
+function resolvePLSessionParticipants(chars,ownerChar,pcs){
+ const participants=new Map();
+ if(ownerChar?.id)participants.set(ownerChar.id,ownerChar);
+ const missing=[],ambiguous=[];
+ const ownerKey=normalizePcLinkName(ownerChar?.name||'');
+ for(const name of scenarioPcNames(pcs)){
+   const key=normalizePcLinkName(name);
+   if(!key||key===ownerKey)continue;
+   const matches=chars.filter(ch=>normalizePcLinkName(ch.name||'')===key);
+   if(matches.length===1)participants.set(matches[0].id,matches[0]);
+   else if(matches.length===0)missing.push(name);
+   else ambiguous.push(name);
+ }
+ return {participants:[...participants.values()],missing,ambiguous};
+}
+
+function plSessionParticipantNotice(resolution){
+ const details=[];
+ if(resolution?.missing?.length)details.push(`未登録PC：${resolution.missing.join('、')}`);
+ if(resolution?.ambiguous?.length)details.push(`同名PCが複数：${resolution.ambiguous.join('、')}`);
+ return details.length?`個人編集ページへの自動反映を確認できない名前があります（${details.join('／')}）。SESSIONのyoso欄には残しています。`:'';
+}
+
+async function savePLSessionScenarioCopies(chars,scenario,ownerChar,participantChars){
+ if(!scenario.id)return [];
+ const groupId=String(scenario.sessionGroupId||scenario.id);
+ scenario.sessionGroupId=groupId;
+ scenario.sessionOwnerId=ownerChar.id;
+ scenario.sessionUchi=String(ownerChar.name||'名前未設定');
+ const targetIds=new Set((participantChars||[]).map(ch=>ch.id));
+ targetIds.add(ownerChar.id);
+ const touched=[];
+ const now=new Date().toISOString();
+ for(const ch of chars){
+   const before=JSON.stringify(ch.scenarios||[]);
+   const existing=(ch.scenarios||[]).find(sc=>
+     String(sc?.sessionGroupId||'')===groupId || String(sc?.id||'')===String(scenario.id)
+   );
+   const next=(ch.scenarios||[]).filter(sc=>
+     String(sc?.sessionGroupId||'')!==groupId && String(sc?.id||'')!==String(scenario.id)
+   );
+   if(targetIds.has(ch.id)){
+     const copy=structuredClone(scenario);
+     // Keep scenario IDs unique per character; sessionGroupId ties the participant copies together.
+     copy.id=ch.id===ownerChar.id
+       ?groupId
+       :(existing&&String(existing.id||'')!==groupId?String(existing.id):uid());
+     next.push(copy);
+   }
+   if(JSON.stringify(next)!==before){
+     ch.scenarios=next;
+     ch.updatedAt=now;
+     await put(structuredClone(ch));
+     touched.push(ch.id);
+   }
+ }
+ return touched;
+}
+
+async function removePLSessionScenarioCopies(chars,scenarioId){
+ const id=String(scenarioId||'');
+ if(!id)return [];
+ const touched=[];
+ const now=new Date().toISOString();
+ for(const ch of chars){
+   const before=JSON.stringify(ch.scenarios||[]);
+   const next=(ch.scenarios||[]).filter(sc=>
+     String(sc?.id||'')!==id && String(sc?.sessionGroupId||'')!==id
+   );
+   if(JSON.stringify(next)!==before){
+     ch.scenarios=next;
+     ch.updatedAt=now;
+     await put(structuredClone(ch));
+     touched.push(ch.id);
+   }
+ }
+ return touched;
+}
+
+async function syncLegacyPLSessionParticipants(){
+ const chars=(await all()).map(ensureShape);
+ for(const owner of chars){
+   for(const original of [...(owner.scenarios||[])]){
+     if(!String(original?.title||'').trim())continue;
+     if(original.sessionGroupId||original.sessionOwnerId)continue;
+     if(!original.id)original.id=uid();
+     const scenario={...original,
+       sessionGroupId:String(original.id),
+       sessionOwnerId:owner.id,
+       sessionUchi:String(owner.name||'名前未設定')
+     };
+     ensureYosoNames(scenario.pcs||'');
+     const resolution=resolvePLSessionParticipants(chars,owner,scenario.pcs||'');
+     const touched=await savePLSessionScenarioCopies(chars,scenario,owner,resolution.participants);
+   }
+ }
+ if(current){
+   const stored=(await all()).find(ch=>ch.id===current.id);
+   if(stored){
+     const currentIds=new Set((current.scenarios||[]).map(sc=>String(sc.id||'')));
+     for(const saved of stored.scenarios||[]){
+       if(!(saved.sessionGroupId||saved.sessionOwnerId))continue;
+       const id=String(saved.id||'');
+       const existing=(current.scenarios||[]).find(sc=>String(sc.id||'')===id);
+       if(existing){
+         existing.sessionGroupId=saved.sessionGroupId||saved.id;
+         existing.sessionOwnerId=saved.sessionOwnerId||stored.id;
+         existing.sessionUchi=saved.sessionUchi||stored.name||'名前未設定';
+       }else if(id&&!currentIds.has(id)){
+         current.scenarios.push(structuredClone(saved));
+         currentIds.add(id);
+       }
+     }
+   }
+ }
+}
+
 async function collectPLSessions(){
+ await syncLegacyPLSessionParticipants();
  let chars=(await all()).map(ensureShape);
  if(current){
    syncFormToModel();
    const i=chars.findIndex(x=>x.id===current.id);
-   if(i>=0)chars[i]=ensureShape(structuredClone(current));
-   else chars.push(ensureShape(structuredClone(current)));
+   if(i>=0){
+     const mergedCurrent=ensureShape(structuredClone(current));
+     const savedLinked=(chars[i].scenarios||[]).filter(sc=>sc?.sessionGroupId||sc?.sessionOwnerId);
+     for(const saved of savedLinked){
+       const id=String(saved.id||'');
+       const existing=(mergedCurrent.scenarios||[]).find(sc=>String(sc.id||'')===id);
+       if(existing){
+         existing.sessionGroupId=saved.sessionGroupId||saved.id;
+         existing.sessionOwnerId=saved.sessionOwnerId||chars[i].id;
+         existing.sessionUchi=saved.sessionUchi||chars[i].name||'名前未設定';
+       }else if(id)mergedCurrent.scenarios.push(structuredClone(saved));
+     }
+     chars[i]=mergedCurrent;
+   }else chars.push(ensureShape(structuredClone(current)));
  }
  const rows=[];
+ const characterIds=new Set(chars.map(ch=>ch.id));
+ const seenSessionGroups=new Set();
  for(const ch of chars){
    for(const sc of (ch.scenarios||[])){
      if(!String(sc.title||'').trim())continue;
+     const ownerId=String(sc.sessionOwnerId||'');
+     if(ownerId&&characterIds.has(ownerId)&&ownerId!==ch.id)continue;
+     const groupKey=String(sc.sessionGroupId||sc.id||'');
+     if(groupKey&&seenSessionGroups.has(groupKey))continue;
+     if(groupKey)seenSessionGroups.add(groupKey);
      rows.push({
        no:String(sc.sessionNo||''),
        date:sc.date||'',
        url:sc.url||'',
        title:sc.title||'',
-       uchi:ch.name||'名前未設定',
+       uchi:String(sc.sessionUchi||ch.name||'名前未設定'),
        yoso:sc.pcs||'',
        edition:ch.edition,
        reportImage:sc.reportImage||'',
        reportKey:`scenario:${sc.id}`,
        source:'character',
        unlinked:false,
-       charId:ch.id,
-       scenarioId:sc.id
+       charId:ownerId&&characterIds.has(ownerId)?ownerId:ch.id,
+       scenarioId:sc.id,
+       scenarioGroupId:groupKey
      });
    }
  }
@@ -13592,6 +13755,7 @@ async function renderSessionPL(){
        alert(result.message||'更新できませんでした。');
        return;
      }
+     if(result.notice)alert(result.notice);
      editingPLSessionKeys.delete(row.reportKey);
      await renderSessionHub();
      await renderReport();
@@ -13623,54 +13787,36 @@ async function updatePlSessionRecord(row,values){
    const sourceChar=chars.find(ch=>ch.id===row.charId);
    if(!sourceChar)return {ok:false,message:'元のPCが見つかりません。'};
 
-   const scenarioIndex=(sourceChar.scenarios||[]).findIndex(sc=>sc.id===row.scenarioId);
-   if(scenarioIndex<0)return {ok:false,message:'元の通過シナリオが見つかりません。'};
+   const sourceScenario=(sourceChar.scenarios||[]).find(sc=>sc.id===row.scenarioId);
+   if(!sourceScenario)return {ok:false,message:'元の通過シナリオが見つかりません。'};
 
    const targetKey=normalizePcLinkName(values.uchi);
    const sourceNameKey=normalizePcLinkName(sourceChar.name||'');
    let targetChar=sourceChar;
-
-   // Existing SESSION rows already know their exact PC by charId/scenarioId.
-   // If uchi itself was not changed, duplicate PC names are irrelevant.
    if(targetKey!==sourceNameKey){
      const targets=chars.filter(ch=>normalizePcLinkName(ch.name||'')===targetKey);
      if(!targets.length)return {ok:false,message:'uchiに一致するPCが見つかりません。'};
      if(targets.length>1){
-       const sameSession=targets.filter(ch=>(ch.scenarios||[]).some(sc=>
-         normalizeScenarioDate(sc.date||'')===normalizeScenarioDate(values.date||'') &&
-         String(sc.title||'').trim()===String(values.title||'').trim()
-       ));
-       if(sameSession.length===1)targetChar=sameSession[0];
-       else return {ok:false,message:'同名PCが複数あります。移動先を判別できません。日時・シナリオ名・uchiの組み合わせを確認してください。'};
+       const sameScenario=targets.filter(ch=>(ch.scenarios||[]).some(sc=>sc.id===sourceScenario.id));
+       if(sameScenario.length===1)targetChar=sameScenario[0];
+       else return {ok:false,message:'同名PCが複数あります。移動先を判別できません。'};
      }else targetChar=targets[0];
    }
-   const scenario={...sourceChar.scenarios[scenarioIndex]};
-   scenario.date=values.date;
-   scenario.url=values.url;
-   scenario.title=values.title;
-   scenario.pcs=values.yoso;
+
+   const scenario={...sourceScenario,
+     date:values.date,
+     url:values.url,
+     title:values.title,
+     pcs:scenarioPcText(scenarioPcNames(values.yoso)),
+     sessionGroupId:String(sourceScenario.sessionGroupId||sourceScenario.id),
+     sessionOwnerId:targetChar.id,
+     sessionUchi:String(targetChar.name||'名前未設定')
+   };
    ensureYosoNames(scenario.pcs||'');
-
-   if(targetChar.id===sourceChar.id){
-     sourceChar.scenarios[scenarioIndex]=scenario;
-     sourceChar.updatedAt=new Date().toISOString();
-     await put(structuredClone(sourceChar));
-     await refreshCurrentFromStoredCharacter(sourceChar.id);
-   }else{
-     sourceChar.scenarios.splice(scenarioIndex,1);
-     sourceChar.updatedAt=new Date().toISOString();
-
-     targetChar.scenarios=Array.isArray(targetChar.scenarios)?targetChar.scenarios:[];
-     targetChar.scenarios.push(scenario);
-     targetChar.updatedAt=new Date().toISOString();
-
-     await put(structuredClone(sourceChar));
-     await put(structuredClone(targetChar));
-
-     await refreshCurrentFromStoredCharacter(sourceChar.id);
-     await refreshCurrentFromStoredCharacter(targetChar.id);
-   }
-   return {ok:true};
+   const resolution=resolvePLSessionParticipants(chars,targetChar,scenario.pcs||'');
+   const touched=await savePLSessionScenarioCopies(chars,scenario,targetChar,resolution.participants);
+   if(current&&touched.includes(current.id))await refreshCurrentFromStoredCharacter(current.id);
+   return {ok:true,notice:plSessionParticipantNotice(resolution)};
  }
 
  if(row.source==='extra'){
@@ -13683,8 +13829,36 @@ async function updatePlSessionRecord(row,values){
    rec.uchi=values.uchi;
    rec.yoso=values.yoso;
    rec.edited=true;
+
+   if(!String(values.uchi||'').trim()){
+     saveAppData();
+     return {ok:true};
+   }
+   const chars=(await all()).map(ensureShape);
+   const matches=chars.filter(ch=>normalizePcLinkName(ch.name||'')===normalizePcLinkName(values.uchi));
+   if(!matches.length)return {ok:false,message:'uchiに一致するPCが見つかりません。'};
+   if(matches.length>1)return {ok:false,message:'uchiと同名のPCが複数あります。紐付け先を一意にしてください。'};
+   const owner=matches[0];
+   const scenarioId=uid();
+   const scenario={
+     id:scenarioId,
+     sessionGroupId:scenarioId,
+     sessionOwnerId:owner.id,
+     sessionUchi:String(owner.name||'名前未設定'),
+     sessionNo:String(rec.no||rec.sessionNo||''),
+     date:values.date,
+     url:values.url,
+     title:values.title,
+     pcs:scenarioPcText(scenarioPcNames(values.yoso)),
+     reportImage:rec.reportImage||''
+   };
+   ensureYosoNames(scenario.pcs||'');
+   const resolution=resolvePLSessionParticipants(chars,owner,scenario.pcs||'');
+   const touched=await savePLSessionScenarioCopies(chars,scenario,owner,resolution.participants);
+   appData.plExtraSessions=(appData.plExtraSessions||[]).filter(x=>x.id!==extraId);
    saveAppData();
-   return {ok:true};
+   if(current&&touched.includes(current.id))await refreshCurrentFromStoredCharacter(current.id);
+   return {ok:true,notice:plSessionParticipantNotice(resolution)};
  }
 
  return {ok:false,message:'更新対象を確認できませんでした。'};
@@ -13692,12 +13866,8 @@ async function updatePlSessionRecord(row,values){
 async function deletePlSessionRecord(row){
  if(row.source==='character'){
    const chars=(await all()).map(ensureShape);
-   const ch=chars.find(x=>x.id===row.charId);
-   if(!ch)return;
-   ch.scenarios=(ch.scenarios||[]).filter(sc=>sc.id!==row.scenarioId);
-   ch.updatedAt=new Date().toISOString();
-   await put(structuredClone(ch));
-   await refreshCurrentFromStoredCharacter(ch.id);
+   const touched=await removePLSessionScenarioCopies(chars,row.scenarioGroupId||row.scenarioId);
+   if(current&&touched.includes(current.id))await refreshCurrentFromStoredCharacter(current.id);
    return;
  }
 
@@ -13707,7 +13877,6 @@ async function deletePlSessionRecord(row){
    saveAppData();
  }
 }
-
 async function addPlSessionToCharacter(){
  if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode())return;
 
@@ -13782,8 +13951,12 @@ async function addPlSessionToCharacter(){
  }
 
  const ch=matched[0];
+ const scenarioId=uid();
  const scenario={
-   id:uid(),
+   id:scenarioId,
+   sessionGroupId:scenarioId,
+   sessionOwnerId:ch.id,
+   sessionUchi:String(ch.name||'名前未設定'),
    url:'',
    date,
    title,
@@ -13791,19 +13964,14 @@ async function addPlSessionToCharacter(){
    reportImage:''
  };
 
- ch.scenarios=Array.isArray(ch.scenarios)?ch.scenarios:[];
- ch.scenarios.push(scenario);
  ensureYosoNames(scenario.pcs||'');
- ch.updatedAt=new Date().toISOString();
- await put(structuredClone(ch));
-
- if(current?.id===ch.id){
-   current=ensureShape(structuredClone(ch));
- }
+ const resolution=resolvePLSessionParticipants(chars,ch,scenario.pcs||'');
+ const touched=await savePLSessionScenarioCopies(chars,scenario,ch,resolution.participants);
+ if(current&&touched.includes(current.id))await refreshCurrentFromStoredCharacter(current.id);
 
  clearAddForm();
-
- setMsg(`「${ch.name||'名前未設定'}」の通過シナリオへ追加しました。`);
+ const notice=plSessionParticipantNotice(resolution);
+ setMsg(`「${ch.name||'名前未設定'}」のSESSIONを参加PCの通過シナリオへ反映しました。${notice?' '+notice:''}`);
  await renderSessionPL();
  await renderReport();
 }
@@ -16888,38 +17056,31 @@ async function deleteDuplicateSessionRecords(){
  if(!confirm(`PL SESSIONの重複 ${duplicates.length}件 を削除しますか？\n版・uchi・日付・シナリオ名・リンク・yosoが同じ記録を重複として判定します。\n探索者の「通過シナリオ」にある重複も削除されます。`))return;
 
  const chars=(await all()).map(ensureShape);
- const scenarioIdsByChar=new Map();
+ const scenarioGroupIds=new Set();
  const extraIds=new Set();
 
  for(const row of duplicates){
-   if(row.source==='character'&&row.charId&&row.scenarioId){
-     if(!scenarioIdsByChar.has(row.charId))scenarioIdsByChar.set(row.charId,new Set());
-     scenarioIdsByChar.get(row.charId).add(row.scenarioId);
+   if(row.source==='character'&&row.scenarioId){
+     const id=String(row.scenarioGroupId||row.scenarioId);
+     if(id)scenarioGroupIds.add(id);
    }else if(row.source==='extra'){
      const id=String(row.reportKey||'').replace(/^extra:/,'');
      if(id)extraIds.add(id);
    }
  }
 
- for(const ch of chars){
-   const ids=scenarioIdsByChar.get(ch.id);
-   if(!ids?.size)continue;
-   ch.scenarios=(ch.scenarios||[]).filter(sc=>!ids.has(sc.id));
-   ch.updatedAt=new Date().toISOString();
-   await put(structuredClone(ch));
+ const touchedIds=new Set();
+ for(const id of scenarioGroupIds){
+   for(const touchedId of await removePLSessionScenarioCopies(chars,id))touchedIds.add(touchedId);
  }
-
  if(extraIds.size){
    appData.plExtraSessions=(appData.plExtraSessions||[]).filter(x=>!extraIds.has(x.id));
  }
  saveAppData();
 
- if(current){
-   const fresh=chars.find(ch=>ch.id===current.id);
-   if(fresh&&scenarioIdsByChar.has(current.id)){
-     current=ensureShape(structuredClone(fresh));
-     renderAll();
-   }
+ if(current&&touchedIds.has(current.id)){
+   const fresh=(await all()).find(ch=>ch.id===current.id);
+   if(fresh){current=ensureShape(structuredClone(fresh));renderAll();}
  }
 
  await renderSessionHub();
@@ -16945,7 +17106,14 @@ async function deleteAllSessionRecords(){
  }
 
  const chars=(await all()).map(ensureShape);
- const scenarioCount=chars.reduce((sum,ch)=>sum+(ch.scenarios?.length||0),0);
+ const scenarioGroupIds=new Set();
+ for(const ch of chars){
+   for(const sc of ch.scenarios||[]){
+     const key=String(sc?.sessionGroupId||sc?.id||'');
+     if(key)scenarioGroupIds.add(key);
+   }
+ }
+ const scenarioCount=scenarioGroupIds.size;
  const extraCount=(appData.plExtraSessions||[]).length;
  const total=scenarioCount+extraCount;
  if(!total){
@@ -19778,8 +19946,10 @@ async function initCharacterDatabase(){
    db=x;
    renderList();
    updateOnlineSyncStatus();
+   document.body.classList.remove('public-route-loading');
    setTimeout(()=>checkForNewerCloudData(),500);
  }).catch(err=>{
+   document.body.classList.remove('public-route-loading');
    console.error(err);
    alert('データベースを開けませんでした。\nページを一度閉じてから再度開いてください。\n'+(err?.message||err));
  });
