@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.61</title>
+<title>CHARACTER DATABASE v7.12.62</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9492,6 +9492,8 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
 .edition-pair-switch{display:inline-flex;gap:4px;align-items:center;margin-left:5px}
 .edition-pair-switch button{border:1px solid #cbd6df;border-radius:6px;background:#fff;color:#425464;padding:3px 8px;font-size:10px;font-weight:800;cursor:pointer}
 .edition-pair-switch button.active{background:#263f53;border-color:#263f53;color:#fff}
+.edition-pair-switch button.edition-pair-add{background:#f3f7fa;border:1px dashed #9aafbf;color:#29465c;padding:4px 9px;min-height:28px;white-space:nowrap}
+.edition-pair-switch button.edition-pair-add:hover{background:#e8f0f5}
 .edition-pair-modal{position:fixed;inset:0;z-index:1300;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,25,32,.48)}
 .edition-pair-modal.hidden{display:none}
 .edition-pair-dialog{width:min(760px,96vw);max-height:90vh;overflow:auto;border:1px solid #d6dde3;border-radius:12px;background:#fff;box-shadow:0 18px 60px rgba(20,30,40,.24);padding:16px}
@@ -10600,7 +10602,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.61';
+const PUBLIC_VIEWER_VERSION='7.12.62';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -13334,10 +13336,90 @@ function openEditionPairManager(){
  if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode()){return}
  renderEditionPairManager().then(()=>$('editionPairModal').classList.remove('hidden'));
 }
+async function addOppositeEditionFromCurrent(){
+ if(!current)return;
+ if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode())return;
+ const sourceId=current.id;
+ // Save any in-progress edits before cloning shared profile information.
+ await saveCurrent();
+ const records=(await all()).map(ensureShape);
+ const source=records.find(x=>x.id===sourceId);
+ if(!source)return;
+ if(source.editionPairId){
+   alert('このPCはすでに6版・7版の両方が登録されています。上の版切り替えを使用してください。');
+   return;
+ }
+ const targetEdition=source.edition==='6'?'7':'6';
+ const sourceName=normalizedPairText(source.name);
+ const sourceReading=normalizedPairText(source.reading);
+ // Avoid silently making a duplicate where a likely counterpart already exists.
+ if(sourceName&&sourceReading){
+   const matches=records.filter(x=>x.id!==source.id&&x.edition===targetEdition
+     &&normalizedPairText(x.name)===sourceName&&normalizedPairText(x.reading)===sourceReading);
+   if(matches.length===1){
+     const candidate=matches[0];
+     if(candidate.editionPairId){
+       alert(`同じ名前・ふりがなの${targetEdition}版が、すでに別のPCと紐付いています。
+「6版・7版のPCを紐付け」画面で確認してください。`);
+       openEditionPairManager();
+       return;
+     }
+     if(confirm(`同じ名前・ふりがなの${targetEdition}版がすでにあります。
+
+${candidate.name}（${candidate.reading}）／No.${candidate.personNumber||candidate.number||'—'}
+
+新規作成せず、この既存データを同じPCとして紐付けますか？
+既存の能力値・技能・装備はそのまま保持されます。`)){
+       await linkEditionPair(source.edition==='6'?source.id:candidate.id,source.edition==='7'?source.id:candidate.id);
+     }
+     return;
+   }
+   if(matches.length>1){
+     alert(`同じ名前・ふりがなの${targetEdition}版が複数あります。誤紐付けを防ぐため、紐付け管理画面から対象を選択してください。`);
+     openEditionPairManager();
+     return;
+   }
+ }
+ const personNo=String(source.personNumber||'').trim()||await nextPersonNumber([source.id]);
+ if(!confirm(`「${source.name||'名前未設定'}」に${targetEdition}版の編集シートを追加します。
+
+PC No.は現在の ${personNo} を共通で使用します。
+名前・プロフィール・画像・メモ・味覚・通過シナリオなどは引き継ぎます。
+能力値・技能・装備など${targetEdition}版固有のデータは新しい空のシートになります。
+
+追加後は${targetEdition}版の編集画面に切り替わります。`))return;
+ const added=blank(targetEdition);
+ added.number=await nextCharacterNumber(targetEdition);
+ added.personNumber=personNo;
+ // Copy only explicitly shared fields. Edition-specific stats, skills, equipment,
+ // feature tables, formulae and other sheet data remain fresh for the new edition.
+ for(const key of PAIR_SHARED_FIELDS){
+   if(key==='personNumber')continue;
+   if(source[key]!==undefined)added[key]=structuredClone(source[key]);
+ }
+ added.personNumber=personNo;
+ const groupId=uid();
+ const six=source.edition==='6'?source:added;
+ const seven=source.edition==='7'?source:added;
+ await applySharedPairValues(six,seven,groupId,personNo);
+ const saved=(await all()).find(x=>x.id===added.id);
+ if(!saved)throw new Error(`${targetEdition}版シートの保存を確認できませんでした。`);
+ current=ensureShape(structuredClone(saved));
+ currentThumbnailIndex=0;
+ renderAll();
+}
 async function renderEditionPairSwitch(){
  const box=$('editionPairSwitch');if(!box||!current)return;
  if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode()){box.classList.add('hidden');box.innerHTML='';return}
- if(!current.editionPairId){box.classList.add('hidden');box.innerHTML='';return}
+ if(!current.editionPairId){
+   const targetEdition=current.edition==='6'?'7':'6';
+   box.innerHTML=`<button type="button" class="edition-pair-add">＋ ${targetEdition}版を追加</button>`;
+   box.classList.remove('hidden');
+   box.querySelector('.edition-pair-add').onclick=async()=>{
+     try{await addOppositeEditionFromCurrent()}catch(err){console.error(err);alert('別版シートを追加できませんでした。\n'+(err?.message||err))}
+   };
+   return;
+ }
  const members=(await all()).filter(x=>x.editionPairId===current.editionPairId);
  if(members.length!==2){box.classList.add('hidden');box.innerHTML='';return}
  box.innerHTML=members.sort((a,b)=>a.edition==='6'?-1:1).map(ch=>`<button type="button" data-id="${esc(ch.id)}" class="${ch.id===current.id?'active':''}">${ch.edition}版</button>`).join('');
@@ -19090,7 +19172,7 @@ async function exportBackup(){
  const data=await all();
  const reportImages=await allSharedReportImages();
  {
-   const blob=new Blob([JSON.stringify({format:'CHARACTER DATABASE',version:'7.12.61',characters:data,appData,reportImages},null,2)],{type:'application/json'});
+   const blob=new Blob([JSON.stringify({format:'CHARACTER DATABASE',version:'7.12.62',characters:data,appData,reportImages},null,2)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='character_database_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
  }
 }
