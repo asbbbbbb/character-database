@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.56</title>
+<title>CHARACTER DATABASE v7.12.57</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9327,6 +9327,76 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
 .task-table-title{font-size:12px!important;line-height:1.45!important}
 .task-table-memo{font-size:11px!important;line-height:1.5!important}
 
+
+
+/* v7.12.57 -------------------------------------------------------- */
+/* REMIND > TASK: table-level filters and sortable column headers. */
+.task-table-filterbar{
+  display:grid;
+  grid-template-columns:auto repeat(5,minmax(86px,1fr));
+  align-items:end;
+  gap:7px;
+  padding:9px 10px;
+  border-bottom:1px solid #e4e9ed;
+  background:#f8fafb;
+}
+.task-table-filterbar>strong{
+  align-self:center;
+  color:#566672;
+  font-size:10px;
+  white-space:nowrap;
+  padding:0 4px 2px 0;
+}
+.task-table-filterbar>label{
+  display:grid;
+  gap:3px;
+  min-width:0;
+  color:#667681;
+  font-size:9px;
+  font-weight:800;
+}
+.task-table-filterbar .control{
+  min-width:0;
+  min-height:30px;
+  padding:4px 6px;
+  border-radius:6px;
+  font-size:10px;
+}
+.task-table-sort-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  width:100%;
+  min-height:24px;
+  padding:2px 3px;
+  border:0;
+  border-radius:5px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.task-table-sort-btn:hover,
+.task-table-sort-btn.active{
+  background:#dfe8ee;
+  color:#263f50;
+}
+.task-table-sort-btn span{
+  color:#81919c;
+  font-size:9px;
+}
+.task-table-sort-btn.active span{color:#315f79}
+@media(max-width:1100px){
+  .task-table-filterbar{grid-template-columns:repeat(3,minmax(92px,1fr))}
+  .task-table-filterbar>strong{grid-column:1/-1}
+}
+@media(max-width:700px){
+  .task-table-filterbar{grid-template-columns:repeat(2,minmax(90px,1fr));gap:6px;padding:8px}
+  .task-table-filterbar>strong{grid-column:1/-1}
+}
+
 </style>
 </head>
 <body class="public-route-loading">
@@ -10391,7 +10461,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.55';
+const PUBLIC_VIEWER_VERSION='7.12.57';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -14881,6 +14951,9 @@ let activeReminderTab='task';
 let taskMemoSaveTimer=null;
 let taskAutoPruneTimer=null;
 let reminderMemoSaveTimer=null;
+// TASK table filters and sort are UI state only; they never modify saved records.
+const taskTableFilters={kppl:'',cs:'',standing:'',diff:'',room:''};
+const taskTableSort={key:'date',dir:'asc'};
 
 function taskTodayIso(){
  const d=new Date();
@@ -15260,20 +15333,45 @@ function taskIsComplete(rec){
  // 「-」はその項目が不要であることを表すため、完了扱いにする。
  return ['cs','standing','diff','room'].every(field=>['済','-'].includes(taskNormalizeStatus(rec[field])));
 }
+function taskStatusSortRank(value){
+ const v=taskNormalizeStatus(value);
+ return v==='未'?0:v==='済'?1:2;
+}
 function taskFilteredRecords(){
  const role=$('taskRoleFilter')?.value||'';
  const q=String($('taskSearchInput')?.value||'').trim().toLowerCase();
+ const f=taskTableFilters;
  return (appData.taskRecords||[]).map(taskNormalizeRecord)
    .filter(r=>!role||r.role===role)
    .filter(r=>!q||`${r.title} ${r.role} ${r.memo}`.toLowerCase().includes(q))
+   .filter(r=>!f.kppl||taskRoomColor(r.room)===f.kppl)
+   .filter(r=>!f.cs||taskNormalizeStatus(r.cs)===f.cs)
+   .filter(r=>!f.standing||taskNormalizeStatus(r.standing)===f.standing)
+   .filter(r=>!f.diff||taskNormalizeStatus(r.diff)===f.diff)
+   .filter(r=>!f.room||taskNormalizeStatus(r.room)===f.room)
    .sort((a,b)=>{
+     // Completed TASKs always remain at the bottom, regardless of the selected sort.
      const completeOrder=Number(taskIsComplete(a))-Number(taskIsComplete(b));
      if(completeOrder)return completeOrder;
-     const ad=String(a.date||'9999-99-99');
-     const bd=String(b.date||'9999-99-99');
-     return ad.localeCompare(bd)
-       ||(Number(a.order)-Number(b.order))
-       ||compareText(a.title,b.title);
+     const key=taskTableSort.key||'date';
+     let primary=0;
+     if(key==='kppl'){
+       const av=taskRoomColor(a.room)==='green'?0:1;
+       const bv=taskRoomColor(b.room)==='green'?0:1;
+       primary=av-bv;
+     }else if(['cs','standing','diff','room'].includes(key)){
+       primary=taskStatusSortRank(a[key])-taskStatusSortRank(b[key]);
+     }else if(key==='title'){
+       primary=compareText(a.title,b.title);
+     }else{
+       const ad=String(a.date||'9999-99-99');
+       const bd=String(b.date||'9999-99-99');
+       primary=ad.localeCompare(bd);
+     }
+     if(primary&&taskTableSort.dir==='desc')primary=-primary;
+     if(primary)return primary;
+     const dateTie=String(a.date||'9999-99-99').localeCompare(String(b.date||'9999-99-99'));
+     return dateTie||(Number(a.order)-Number(b.order))||compareText(a.title,b.title);
    });
 }
 function taskStatusButtonHtml(rec,field,label,editable){
@@ -15301,11 +15399,59 @@ function taskTableRowHtml(rec,editable){
    <td class="task-table-memo-cell"><textarea class="task-card-memo-input task-table-memo" data-task-memo="${esc(rec.id)}" rows="2" placeholder="備考" ${editable?'':'readonly'}>${esc(rec.memo||'')}</textarea></td>
  </tr>`;
 }
+function taskTableSortHeader(key,label){
+ const active=taskTableSort.key===key;
+ const mark=active?(taskTableSort.dir==='asc'?'▲':'▼'):'↕';
+ return `<th aria-sort="${active?(taskTableSort.dir==='asc'?'ascending':'descending'):'none'}"><button type="button" class="task-table-sort-btn${active?' active':''}" data-task-sort="${key}" title="${esc(label)}で並べ替え">${esc(label)}<span>${mark}</span></button></th>`;
+}
+function taskTableStatusFilterHtml(key,label){
+ const value=taskTableFilters[key]||'';
+ return `<label>${esc(label)}<select class="control" data-task-filter="${key}">
+   <option value="" ${value===''?'selected':''}>すべて</option>
+   <option value="未" ${value==='未'?'selected':''}>未</option>
+   <option value="済" ${value==='済'?'selected':''}>済</option>
+   <option value="-" ${value==='-'?'selected':''}>-</option>
+ </select></label>`;
+}
 function renderTaskTable(rows,editable){
- return `<section class="task-table-panel"><div class="task-table-scroll"><table class="task-list-table">
-   <thead><tr><th>KPPL</th><th>日付</th><th>シナリオタイトル</th><th>CS</th><th>立ち絵</th><th>差分</th><th>部屋</th><th>備考</th></tr></thead>
-   <tbody>${rows.length?rows.map(rec=>taskTableRowHtml(rec,editable)).join(''):'<tr><td colspan="8" class="task-table-empty">TASKはありません</td></tr>'}</tbody>
- </table></div></section>`;
+ return `<section class="task-table-panel">
+   <div class="task-table-filterbar" aria-label="TASK表の絞り込み">
+     <strong>絞り込み</strong>
+     <label>KPPL<select class="control" data-task-filter="kppl">
+       <option value="" ${taskTableFilters.kppl===''?'selected':''}>すべて</option>
+       <option value="green" ${taskTableFilters.kppl==='green'?'selected':''}>緑</option>
+       <option value="red" ${taskTableFilters.kppl==='red'?'selected':''}>赤</option>
+     </select></label>
+     ${taskTableStatusFilterHtml('cs','CS')}
+     ${taskTableStatusFilterHtml('standing','立ち絵')}
+     ${taskTableStatusFilterHtml('diff','差分')}
+     ${taskTableStatusFilterHtml('room','部屋')}
+   </div>
+   <div class="task-table-scroll"><table class="task-list-table">
+     <thead><tr>${taskTableSortHeader('kppl','KPPL')}${taskTableSortHeader('date','日付')}${taskTableSortHeader('title','シナリオタイトル')}${taskTableSortHeader('cs','CS')}${taskTableSortHeader('standing','立ち絵')}${taskTableSortHeader('diff','差分')}${taskTableSortHeader('room','部屋')}<th>備考</th></tr></thead>
+     <tbody>${rows.length?rows.map(rec=>taskTableRowHtml(rec,editable)).join(''):'<tr><td colspan="8" class="task-table-empty">条件に一致するTASKはありません</td></tr>'}</tbody>
+   </table></div>
+ </section>`;
+}
+function bindTaskTableControls(){
+ const board=$('taskBoard');if(!board)return;
+ board.querySelectorAll('[data-task-filter]').forEach(select=>{
+   select.onchange=()=>{
+     const key=select.dataset.taskFilter;
+     if(!(key in taskTableFilters))return;
+     taskTableFilters[key]=select.value;
+     renderTaskHub();
+   };
+ });
+ board.querySelectorAll('[data-task-sort]').forEach(button=>{
+   button.onclick=()=>{
+     const key=button.dataset.taskSort;
+     if(!['kppl','date','title','cs','standing','diff','room'].includes(key))return;
+     if(taskTableSort.key===key)taskTableSort.dir=taskTableSort.dir==='asc'?'desc':'asc';
+     else{taskTableSort.key=key;taskTableSort.dir='asc';}
+     renderTaskHub();
+   };
+ });
 }
 function taskCardHtml(rec,editable){
  const color=taskRoomColor(rec.room);
@@ -16119,6 +16265,7 @@ async function renderTaskHub(){
 
  $('taskBoard').innerHTML=renderTaskBucket(editable)+renderTaskTable(rows,editable);
 
+ bindTaskTableControls();
  bindTaskBucketInteractions(editable);
  bindTaskCardInteractions(editable);
  $('taskImportSessionBtn')?.classList.toggle('hidden',!editable);
