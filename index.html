@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.62</title>
+<title>CHARACTER DATABASE v7.12.63</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -10602,7 +10602,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.62';
+const PUBLIC_VIEWER_VERSION='7.12.63';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -12098,7 +12098,7 @@ function buildAbilityTable(cols,blockNo){
      mod+=`<td class="readonly-cell">—</td>`;
      now+=`<td class="readonly-cell current-cell" data-now="幸運">${num(current.luck7)}</td>`;
    }else{
-     base+=`<td class="readonly-cell">${esc(derivedFor(current.stats)[k]??'')}</td>`;
+     base+=`<td class="readonly-cell" data-derived-base="${esc(k)}">${esc(derivedFor(current.stats)[k]??'')}</td>`;
      mod+=`<td class="readonly-cell">—</td>`;
      now+=`<td class="readonly-cell current-cell" data-now="${esc(k)}">${esc(derived()[k]??'')}</td>`;
    }
@@ -12117,16 +12117,46 @@ function renderAbilityTable(){
    host.innerHTML=groups.map((g,i)=>buildAbilityTable(g,i)).join('');
  }
  host.querySelectorAll('.ability-base').forEach(inp=>inp.oninput=e=>{
-   current.stats[e.target.dataset.stat]=num(e.target.value);renderAbilityTable();renderPoints();renderSkills();
+   current.stats[e.target.dataset.stat]=num(e.target.value);
+   refreshAbilityTableLive();renderPoints();renderSkills();renderHeader();
  });
  host.querySelectorAll('.ability-mod').forEach(inp=>inp.oninput=e=>{
    current.statMods[e.target.dataset.stat]=num(e.target.value)-num(e.target.dataset.auto);
-   renderAbilityTable();renderPoints();renderSkills();
+   refreshAbilityTableLive();renderPoints();renderSkills();renderHeader();
  });
- host.querySelectorAll('.ability-luck').forEach(inp=>inp.oninput=e=>{current.luck7=num(e.target.value);renderAbilityTable()});
+ host.querySelectorAll('.ability-luck').forEach(inp=>inp.oninput=e=>{
+   current.luck7=num(e.target.value);
+   refreshAbilityTableLive();
+ });
  renderHeader();
 }
-function refreshAbilityCalculated(){renderAbilityTable();renderHeader();}function dFeatureCount(){
+// Recalculate derived values in place. Rebuilding #abilityTables while typing
+// destroys the focused number input and previously allowed only one digit.
+function refreshAbilityTableLive(){
+ if(!current)return;
+ const host=$('abilityTables');if(!host)return;
+ const fm=featureStatMods();
+ const nowStats=currentStats();
+ const baseDerived=derivedFor(current.stats||{});
+ const nowDerived=derivedFor(nowStats);
+ const baseTotal=STAT_KEYS.reduce((sum,key)=>sum+num(current.stats?.[key]),0);
+ const modTotal=STAT_KEYS.reduce((sum,key)=>sum+num(current.statMods?.[key])+num(fm[key]),0);
+ const nowTotal=STAT_KEYS.reduce((sum,key)=>sum+num(nowStats[key]),0);
+ host.querySelectorAll('.ability-table').forEach(table=>{
+   const rows=table.tBodies[0]?.rows;if(!rows||rows.length<3)return;
+   rows[0].querySelectorAll('[data-derived-base]').forEach(cell=>{
+     const key=cell.dataset.derivedBase;cell.textContent=baseDerived[key]??'';
+   });
+   const baseSum=rows[0].querySelector('.ability-total-cell');if(baseSum)baseSum.textContent=String(baseTotal);
+   const modSum=rows[1].querySelector('.ability-total-cell');if(modSum)modSum.textContent=String(modTotal);
+   rows[2].querySelectorAll('[data-now]').forEach(cell=>{
+     const key=cell.dataset.now;
+     cell.textContent=STAT_KEYS.includes(key)?String(nowStats[key]):(nowDerived[key]??'');
+   });
+   const nowSum=rows[2].querySelector('.ability-total-cell');if(nowSum)nowSum.textContent=String(nowTotal);
+ });
+}
+function refreshAbilityCalculated(){refreshAbilityTableLive();renderHeader();}function dFeatureCount(){
  if(!current||current.edition!=='6')return 0;
  return [current.feature1,current.feature2].filter(v=>/^4-/.test(String(v||''))).length;
 }
@@ -12197,8 +12227,8 @@ function renderPoints(){
  $('occPointText').textContent=`${usedOcc}P / ${maxOcc}P`;
  $('interestPointText').textContent=`${usedInt}P / ${maxInt}P`;
 
- $('occPointAdjustInput').value=occAdjust;
- $('interestPointAdjustInput').value=interestAdjust;
+ if($('occPointAdjustInput')!==document.activeElement)$('occPointAdjustInput').value=occAdjust;
+ if($('interestPointAdjustInput')!==document.activeElement)$('interestPointAdjustInput').value=interestAdjust;
 
  const signText=v=>v===0?'±0':v>0?`+${v}`:`${v}`;
  $('occPointFormulaNote').textContent=`${fs[prev][0]} ${signText(occAdjust)}P`;
@@ -12217,7 +12247,7 @@ function renderPoints(){
    const input=$(`dFeaturePoints${slot}Input`);
    const rollBtn=$(`dFeaturePoints${slot}RollBtn`);
    if(input){
-     input.value=Math.max(0,num(current[`dFeaturePoints${slot}`]));
+     if(input!==document.activeElement)input.value=Math.max(0,num(current[`dFeaturePoints${slot}`]));
      input.disabled=!enabled;
      input.title=enabled?'D特徴P（0～60P）':'D特徴を選択したときに使用します';
    }
@@ -13617,6 +13647,8 @@ const sessionSortState={key:'date',dir:'desc'};
 const sessionColumnFilters={};
 let sessionFilterContextRows=[];
 let activeSessionFilterKey='';
+let sessionPLRenderCache=null;
+let sessionSearchDebounceTimer=0;
 const yosoSortState={key:'pl',dir:'asc'};
 
 function compareText(a,b){
@@ -13691,24 +13723,24 @@ function openSessionFilterPopover(button,key){
    sessionSortState.key=key;
    sessionSortState.dir='asc';
    closeSessionFilterPopover();
-   renderSessionPL();
+   renderSessionPL(true);
  };
  $('sessionSortDescBtn').onclick=()=>{
    sessionSortState.key=key;
    sessionSortState.dir='desc';
    closeSessionFilterPopover();
-   renderSessionPL();
+   renderSessionPL(true);
  };
  $('sessionColumnFilterClearBtn').onclick=()=>{
    delete sessionColumnFilters[key];
    closeSessionFilterPopover();
-   renderSessionPL();
+   renderSessionPL(true);
  };
  $('sessionColumnFilterApplyBtn').onclick=()=>{
    if(selected.size===allValues.length)delete sessionColumnFilters[key];
    else sessionColumnFilters[key]=new Set(selected);
    closeSessionFilterPopover();
-   renderSessionPL();
+   renderSessionPL(true);
  };
 
  const r=button.getBoundingClientRect();
@@ -14410,10 +14442,19 @@ function bindSessionAutofill(rows){
  });
 }
 
-async function renderSessionPL(){
- const chars=(await all()).map(ensureShape);
+async function renderSessionPL(useCache=false){
+ let chars,allRows;
+ const usingCache=!!(useCache&&sessionPLRenderCache);
+ if(usingCache){
+   chars=sessionPLRenderCache.chars;
+   allRows=sessionPLRenderCache.rows;
+ }else{
+   allRows=await collectPLSessions();
+   chars=(await all()).map(ensureShape);
+   sessionPLRenderCache={chars:structuredClone(chars),rows:allRows.map(row=>({...row}))};
+ }
  const uchiOptions=$('sessionPlUchiOptions');
- if(uchiOptions){
+ if(uchiOptions&&!usingCache){
    uchiOptions.innerHTML=characterIdentityGroups(chars).map(group=>{
      const ch=group.six||group.primary;
      const editions=group.six&&group.seven?'6版・7版':`${ch.edition}版`;
@@ -14421,7 +14462,6 @@ async function renderSessionPL(){
    }).sort((a,b)=>a.localeCompare(b,'ja')).join('');
  }
 
- const allRows=await collectPLSessions();
  const unlinkedCount=allRows.filter(r=>r.unlinked).length;
  if($('sessionUnlinkedCount'))$('sessionUnlinkedCount').textContent=String(unlinkedCount);
  if($('sessionUnlinkedOnly'))$('sessionUnlinkedOnly').checked=sessionUnlinkedOnly;
@@ -14508,7 +14548,7 @@ async function renderSessionPL(){
 
    tr.querySelector('.session-pl-edit')?.addEventListener('click',()=>{
      editingPLSessionKeys.add(row.reportKey);
-     renderSessionPL();
+     renderSessionPL(true);
    });
 
    tr.querySelector('.session-pl-confirm')?.addEventListener('click',async()=>{
@@ -18040,7 +18080,7 @@ function deleteAllYosoRecords(){
  renderYoso();
 }
 
-async function renderSessionHub(){
+async function renderSessionHub(useCache=false){
  $('sessionHub').classList.remove('hidden');
  $('yosoHub').classList.add('hidden');
  document.querySelectorAll('.hub-tab').forEach(b=>b.classList.toggle('active',b.dataset.sessionTab===activeSessionTab));
@@ -18048,7 +18088,7 @@ async function renderSessionHub(){
  $('sessionTabKP').classList.toggle('active',activeSessionTab==='kp');
  $('sessionUnlinkedFilterWrap')?.classList.toggle('hidden',activeSessionTab!=='pl');
  $('sessionCsvDownloadBtn')?.classList.toggle('hidden',activeSessionTab!=='pl');
- if(activeSessionTab==='pl')await renderSessionPL();else renderSessionKP();
+ if(activeSessionTab==='pl')await renderSessionPL(useCache);else renderSessionKP();
 }
 function renderMythosHub(){
  const search=$('mythosSearch');
@@ -19172,7 +19212,7 @@ async function exportBackup(){
  const data=await all();
  const reportImages=await allSharedReportImages();
  {
-   const blob=new Blob([JSON.stringify({format:'CHARACTER DATABASE',version:'7.12.62',characters:data,appData,reportImages},null,2)],{type:'application/json'});
+   const blob=new Blob([JSON.stringify({format:'CHARACTER DATABASE',version:'7.12.63',characters:data,appData,reportImages},null,2)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='character_database_backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
  }
 }
@@ -20221,11 +20261,19 @@ document.querySelectorAll('.hub-tab').forEach(btn=>btn.onclick=async()=>{
  activeSessionTab=btn.dataset.sessionTab;
  await renderSessionHub();
 });
-$('sessionEditionFilter').onchange=renderSessionHub;
-$('sessionSearchInput').oninput=renderSessionHub;
+$('sessionEditionFilter').onchange=()=>renderSessionHub(true);
+$('sessionSearchInput').oninput=()=>{
+ if(sessionSearchDebounceTimer)clearTimeout(sessionSearchDebounceTimer);
+ // Search after the user pauses briefly; use the in-memory SESSION snapshot,
+ // avoiding IndexedDB reads and legacy-link repair on each character.
+ sessionSearchDebounceTimer=setTimeout(()=>{
+   sessionSearchDebounceTimer=0;
+   renderSessionHub(true);
+ },160);
+};
 $('sessionUnlinkedOnly').onchange=e=>{
  sessionUnlinkedOnly=!!e.target.checked;
- renderSessionHub();
+ renderSessionHub(true);
 };
 
 
@@ -20264,6 +20312,7 @@ $('reportPageShareBtn').onclick=async()=>{
 
 
 $('sessionFilterResetBtn').onclick=()=>{
+ if(sessionSearchDebounceTimer){clearTimeout(sessionSearchDebounceTimer);sessionSearchDebounceTimer=0;}
  $('sessionEditionFilter').value='';
  $('sessionSearchInput').value='';
  sessionUnlinkedOnly=false;
