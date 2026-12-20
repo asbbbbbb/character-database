@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.63</title>
+<title>CHARACTER DATABASE v7.12.64</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -630,6 +630,15 @@ table textarea{min-width:180px;min-height:56px}
 }
 .viewer-ability b{display:block;font-size:8px;color:#6f7983;font-weight:600}
 .viewer-ability span{font-size:16px;font-weight:800}
+.viewer-ability .viewer-ability-mod{
+  display:block;
+  margin-top:1px;
+  color:#78838d;
+  font-size:10px;
+  line-height:1.15;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+}
 .viewer-feature-grid{
   display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px
 }
@@ -10602,7 +10611,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.63';
+const PUBLIC_VIEWER_VERSION='7.12.64';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -18953,7 +18962,11 @@ function showViewer(){
    ['誕生日',current.birthday]
  ];
 
- const abilityFirst=STAT_KEYS.map(k=>[k,cs[k]]);
+ const abilityFirst=STAT_KEYS.map(k=>{
+   const value=num(cs[k]);
+   const delta=value-num(current.stats?.[k]);
+   return [k,value,delta];
+ });
  let abilitySecond=[];
  if(current.edition==='6'){
    abilitySecond=[['HP',d.HP],['MP',d.MP],['IDEA',d.IDEA],['幸運',d['幸運']],['知識',d['知識']],['DB',d.DB]];
@@ -19065,7 +19078,7 @@ function showViewer(){
 
          <div class="viewer-kicker viewer-ability-title">ABILITY</div>
          <div class="viewer-ability-grid">
-           ${abilityFirst.map(([k,val])=>`<div class="viewer-ability"><b>${esc(k)}</b><span>${esc(val)}</span></div>`).join('')}
+           ${abilityFirst.map(([k,val,delta])=>`<div class="viewer-ability"><b>${esc(k)}</b><span>${esc(val)}</span>${delta!==0?`<small class="viewer-ability-mod">(${delta>0?'+':''}${esc(delta)})</small>`:''}</div>`).join('')}
          </div>
          <div class="viewer-ability-grid second">
            ${abilitySecond.map(([k,val])=>`<div class="viewer-ability"><b>${esc(k)}</b><span>${esc(val)}</span></div>`).join('')}
