@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.51</title>
+<title>CHARACTER DATABASE v7.12.53</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -7975,58 +7975,6 @@ body.public-mobile-editor .mobile-editor-create-panel .btn{
 }
 
 
-/* v7.12.3 --------------------------------------------------------- */
-/* TASK selection delete */
-.task-toolbar-v712{
-  grid-template-columns:150px minmax(220px,420px) auto auto auto auto minmax(220px,1fr)!important;
-}
-.task-selected-count{
-  align-self:center;
-  color:#6e7d87;
-  font-size:8px;
-  font-weight:800;
-  white-space:nowrap;
-}
-.task-selection-delete:disabled{
-  opacity:.4;
-  cursor:default;
-}
-.task-select-box{
-  position:relative;
-  flex:0 0 16px;
-  width:16px;
-  height:16px;
-  cursor:pointer;
-}
-.task-select-box input{
-  position:absolute;
-  opacity:0;
-  pointer-events:none;
-}
-.task-select-box span{
-  display:block;
-  width:14px;
-  height:14px;
-  border:1px solid #b8c4cc;
-  border-radius:4px;
-  background:#fff;
-}
-.task-select-box input:checked + span{
-  border-color:#4b86aa;
-  background:#4b86aa;
-  box-shadow:inset 0 0 0 3px #fff;
-}
-.task-kanban-card.selected{
-  outline:2px solid #79a9c5;
-  outline-offset:-2px;
-}
-@media(max-width:1100px){
-  .task-toolbar-v712{
-    grid-template-columns:140px minmax(180px,1fr) auto auto!important;
-  }
-  .task-selected-count{justify-self:start}
-}
-
 /* MEMO editor stays inside the selected kanban column */
 #memoEditorDock{
   display:none;
@@ -9181,7 +9129,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
 
 
 
-/* v7.12.51 -------------------------------------------------------- */
+/* v7.12.52 -------------------------------------------------------- */
 /* REMIND > TASK: keep BUCKET as-is; show the other tasks in one date-sorted table. */
 .task-board-v712{
   display:grid!important;
@@ -9230,15 +9178,13 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
   font-weight:900;
   white-space:nowrap;
 }
-.task-list-table th:nth-child(1),.task-list-table td:nth-child(1){width:30px}
-.task-list-table th:nth-child(2),.task-list-table td:nth-child(2){width:54px}
-.task-list-table th:nth-child(3),.task-list-table td:nth-child(3){width:112px}
-.task-list-table th:nth-child(4),.task-list-table td:nth-child(4){width:auto;min-width:190px}
-.task-list-table th:nth-child(5),.task-list-table td:nth-child(5),
-.task-list-table th:nth-child(7),.task-list-table td:nth-child(7),
-.task-list-table th:nth-child(8),.task-list-table td:nth-child(8){width:64px}
-.task-list-table th:nth-child(6),.task-list-table td:nth-child(6){width:76px}
-.task-table-select input{width:14px;height:14px;margin:0;vertical-align:middle}
+.task-list-table th:nth-child(1),.task-list-table td:nth-child(1){width:54px}
+.task-list-table th:nth-child(2),.task-list-table td:nth-child(2){width:112px}
+.task-list-table th:nth-child(3),.task-list-table td:nth-child(3){width:auto;min-width:190px}
+.task-list-table th:nth-child(4),.task-list-table td:nth-child(4),
+.task-list-table th:nth-child(6),.task-list-table td:nth-child(6),
+.task-list-table th:nth-child(7),.task-list-table td:nth-child(7){width:64px}
+.task-list-table th:nth-child(5),.task-list-table td:nth-child(5){width:76px}
 .task-table-kppl{width:54px}
 .task-color-toggle{margin:0 auto!important;width:17px!important;height:17px!important;display:block}
 .task-color-indicator{display:block;width:14px;height:14px;margin:0 auto;border-radius:50%;box-shadow:0 0 0 1px #bfcbd2}
@@ -9285,6 +9231,46 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
   .task-bucket-lane,.task-table-panel{scroll-snap-align:start}
   .task-list-table{min-width:760px}
   .task-list-table th,.task-list-table td{padding:6px 5px}
+}
+
+
+
+/* v7.12.53 -------------------------------------------------------- */
+/* REMIND > TASK: six-column summary table; date remains internal for sorting/expiry. */
+.task-list-table{
+  min-width:790px!important;
+  table-layout:fixed!important;
+}
+.task-list-table th:nth-child(1),.task-list-table td:nth-child(1){width:29%!important;min-width:220px}
+.task-list-table th:nth-child(2),.task-list-table td:nth-child(2),
+.task-list-table th:nth-child(3),.task-list-table td:nth-child(3),
+.task-list-table th:nth-child(4),.task-list-table td:nth-child(4),
+.task-list-table th:nth-child(5),.task-list-table td:nth-child(5){width:70px!important;min-width:64px}
+.task-list-table th:nth-child(6),.task-list-table td:nth-child(6){width:auto!important;min-width:210px}
+.task-table-title-cell{text-align:left!important;padding-left:10px!important}
+.task-table-title-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.task-table-title-wrap .task-title-kppl{flex:0 0 16px;width:16px!important;height:16px!important;min-width:16px!important}
+.task-table-title-wrap .task-color-indicator{flex:0 0 14px;width:14px;height:14px;margin:0 1px}
+.task-table-title{min-width:0;font-size:11px;font-weight:900;line-height:1.4;overflow-wrap:anywhere;color:#273641}
+.task-table-memo-cell{padding:6px!important;min-width:210px}
+.task-table-memo{
+  display:block;width:100%;min-width:0;min-height:44px!important;height:auto;
+  max-height:120px!important;margin:0!important;padding:6px 7px!important;
+  border:1px solid #dce3e8!important;border-radius:6px!important;
+  background:#fbfcfd;font-size:10px!important;line-height:1.45!important;
+  resize:vertical;white-space:pre-wrap;
+}
+.task-table-status{padding:6px 4px!important}
+.task-table-status .task-status-toggle{width:100%;min-width:48px;min-height:31px!important}
+.task-table-row.is-complete .task-table-title{color:#687a70}
+.task-sync-note{font-size:10px;color:#687785;line-height:1.5}
+@media(max-width:1180px){
+  .task-board-v712{grid-template-columns:245px minmax(790px,1fr)!important}
+  .task-table-panel{min-width:790px}
+}
+@media(max-width:700px){
+  .task-board-v712{grid-template-columns:250px minmax(790px,1fr)!important}
+  .task-list-table{min-width:790px!important}
 }
 
 </style>
@@ -9872,16 +9858,11 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
               </select>
             </label>
             <label class="task-search-v712">検索
-              <input class="control" id="taskSearchInput" placeholder="シナリオ名・メモを検索…">
+              <input class="control" id="taskSearchInput" placeholder="シナリオ名・備考を検索…">
             </label>
             <button type="button" class="btn primary task-sync-btn" id="taskImportSessionBtn">SESSIONから追加</button>
-            <button type="button" class="btn task-refresh-btn" id="taskRebucketBtn">TASKを更新</button>
-            <button type="button" class="btn danger task-selection-delete" id="taskDeleteSelectedBtn" disabled>選択削除</button>
-            <span class="task-selected-count" id="taskSelectedCount">0件選択</span>
-            <span class="task-sync-note">SESSIONから追加＝未登録のみ。TASKを更新＝予定日の区分情報を更新します。一覧は全件を日付順に表示します。</span>
+            <span class="task-sync-note">予定日を過ぎたTASKは、翌日0時以降に自動削除します。日付は内部で管理し、一覧には表示しません。</span>
           </div>
-
-          <div class="task-calendar-strip" id="taskCalendarStrip"></div>
 
           <div class="task-board task-board-v712" id="taskBoard"></div>
         </section>
@@ -10356,7 +10337,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.51';
+const PUBLIC_VIEWER_VERSION='7.12.53';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -14843,8 +14824,8 @@ async function renderIntegrityCheck(){
  });
 }
 let activeReminderTab='task';
-const taskSelectedIds=new Set();
 let taskMemoSaveTimer=null;
+let taskAutoPruneTimer=null;
 let reminderMemoSaveTimer=null;
 
 function taskTodayIso(){
@@ -15015,8 +14996,24 @@ async function collectUpcomingTaskSessions(){
 function prunePastTaskRecords(){
  const today=taskTodayIso();
  const before=(appData.taskRecords||[]).length;
- appData.taskRecords=(appData.taskRecords||[]).filter(r=>!r.date||String(r.date)>=today);
+ // 予定日の当日中は残し、翌日になった時点でREMIND > TASKのみ削除する。
+ // 日付未設定・形式不明の記録は誤削除を避けるため保持する。
+ appData.taskRecords=(appData.taskRecords||[]).filter(r=>{
+   const date=String(r?.date||'').trim();
+   return !/^\d{4}-\d{2}-\d{2}$/.test(date)||date>=today;
+ });
  return before-appData.taskRecords.length;
+}
+function scheduleTaskAutoPrune(){
+ if(taskAutoPruneTimer)clearTimeout(taskAutoPruneTimer);
+ const now=new Date();
+ const nextDay=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1,0);
+ taskAutoPruneTimer=setTimeout(()=>{
+   const removed=prunePastTaskRecords();
+   if(removed&&!(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode()))saveAppData();
+   if(activeReminderTab==='task')renderTaskHub();
+   else scheduleTaskAutoPrune();
+ },Math.max(1000,nextDay.getTime()-now.getTime()));
 }
 async function syncTaskSessionsFromSession(showMessage=true){
  if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode())return 0;
@@ -15259,21 +15256,19 @@ function taskTableRowHtml(rec,editable){
  const roomValue=taskNormalizeStatus(rec.room);
  const roomHint=roomValue==='-'?'KPPL：赤（クリックで未）':roomValue==='未'?'KPPL：緑（クリックで済）':'KPPL：緑（クリックで-）';
  const complete=taskIsComplete(rec);
- return `<tr class="task-table-row${complete?' is-complete':''}${taskSelectedIds.has(rec.id)?' selected':''}" data-task-id="${esc(rec.id)}">
-   <td class="task-table-select">${editable?`<input type="checkbox" data-task-select="${esc(rec.id)}" aria-label="${esc(rec.title||'TASK')}を選択" ${taskSelectedIds.has(rec.id)?'checked':''}>`:''}</td>
-   <td class="task-table-kppl">${editable?`<button type="button" class="task-color-toggle ${color}" data-task-color-toggle="${esc(rec.id)}" title="${esc(roomHint)}" aria-label="${esc(roomHint)}"></button>`:`<span class="task-color-indicator ${color}" title="${esc(color==='green'?'KP':'PL')}"></span>`}</td>
-   <td class="task-table-date" title="${esc(taskDateLongLabel(rec.date)||'日付未設定')}">${esc(taskDateLabel(rec.date))}</td>
-   <td class="task-table-title-cell"><div class="task-table-title">${esc(rec.title||'無題')}</div><textarea class="task-card-memo-input task-table-memo" data-task-memo="${esc(rec.id)}" rows="1" placeholder="メモ" ${editable?'':'readonly'}>${esc(rec.memo||'')}</textarea></td>
+ return `<tr class="task-table-row${complete?' is-complete':''}" data-task-id="${esc(rec.id)}">
+   <td class="task-table-title-cell"><div class="task-table-title-wrap">${editable?`<button type="button" class="task-color-toggle task-title-kppl ${color}" data-task-color-toggle="${esc(rec.id)}" title="${esc(roomHint)}" aria-label="${esc(roomHint)}"></button>`:`<span class="task-color-indicator task-title-kppl ${color}" title="${esc(color==='green'?'KP':'PL')}"></span>`}<div class="task-table-title">${esc(rec.title||'無題')}</div></div></td>
    <td class="task-table-status">${taskTableStatusHtml(rec,'cs',editable)}</td>
    <td class="task-table-status">${taskTableStatusHtml(rec,'standing',editable)}</td>
    <td class="task-table-status">${taskTableStatusHtml(rec,'diff',editable)}</td>
    <td class="task-table-status">${taskTableStatusHtml(rec,'room',editable)}</td>
+   <td class="task-table-memo-cell"><textarea class="task-card-memo-input task-table-memo" data-task-memo="${esc(rec.id)}" rows="2" placeholder="備考" ${editable?'':'readonly'}>${esc(rec.memo||'')}</textarea></td>
  </tr>`;
 }
 function renderTaskTable(rows,editable){
  return `<section class="task-table-panel"><div class="task-table-scroll"><table class="task-list-table">
-   <thead><tr><th class="task-table-select" aria-label="選択"></th><th>KPPL</th><th>日付</th><th>シナリオタイトル</th><th>CS</th><th>立ち絵</th><th>差分</th><th>部屋</th></tr></thead>
-   <tbody>${rows.length?rows.map(rec=>taskTableRowHtml(rec,editable)).join(''):'<tr><td colspan="8" class="task-table-empty">TASKはありません</td></tr>'}</tbody>
+   <thead><tr><th>シナリオタイトル</th><th>CS</th><th>立ち絵</th><th>差分</th><th>部屋</th><th>備考</th></tr></thead>
+   <tbody>${rows.length?rows.map(rec=>taskTableRowHtml(rec,editable)).join(''):'<tr><td colspan="6" class="task-table-empty">TASKはありません</td></tr>'}</tbody>
  </table></div></section>`;
 }
 function taskCardHtml(rec,editable){
@@ -15281,9 +15276,8 @@ function taskCardHtml(rec,editable){
  const roomValue=taskNormalizeStatus(rec.room);
  const roomHint=roomValue==='-'?'部屋：-（クリックで未）':roomValue==='未'?'部屋：未（クリックで済）':'部屋：済（クリックで-）';
  const mobileMove=editable&&isMobileEditorMode();
- return `<article class="task-kanban-card task-color-${color}${taskSelectedIds.has(rec.id)?' selected':''}" data-task-id="${esc(rec.id)}" draggable="${editable?'true':'false'}">
+ return `<article class="task-kanban-card task-color-${color}" data-task-id="${esc(rec.id)}" draggable="${editable?'true':'false'}">
    <div class="task-card-top">
-     ${editable?`<label class="task-select-box" title="選択"><input type="checkbox" data-task-select="${esc(rec.id)}" ${taskSelectedIds.has(rec.id)?'checked':''}><span></span></label>`:''}
      <span class="task-card-date">${esc(taskDateLabel(rec.date))}</span>
      ${editable?`<button type="button" class="task-color-toggle ${color}" data-task-color-toggle="${esc(rec.id)}" title="${esc(roomHint)}" aria-label="${esc(roomHint)}"></button>`:''}
      ${editable?'<span class="task-drag-hint" title="ドラッグして移動">⠿</span>':''}
@@ -15327,24 +15321,6 @@ function renderTaskCalendar(records){
        <b>${esc(taskDateLabel(date).split(' ')[0])}</b><span>${day}</span><i></i>
      </div>`;
    }).join('')}</div>`;
-}
-function updateTaskSelectionUi(){
- const valid=new Set((appData.taskRecords||[]).map(r=>r.id));
- for(const id of [...taskSelectedIds])if(!valid.has(id))taskSelectedIds.delete(id);
- const count=taskSelectedIds.size;
- if($('taskSelectedCount'))$('taskSelectedCount').textContent=`${count}件選択`;
- if($('taskDeleteSelectedBtn'))$('taskDeleteSelectedBtn').disabled=!count;
-}
-function deleteSelectedTasks(){
- if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode())return;
- const ids=[...taskSelectedIds];
- if(!ids.length)return;
- if(!confirm(`選択した${ids.length}件のTASKを削除しますか？`))return;
- const set=new Set(ids);
- appData.taskRecords=(appData.taskRecords||[]).filter(r=>!set.has(r.id));
- taskSelectedIds.clear();
- saveAppData();
- renderTaskHub();
 }
 
 function moveDraggedCardWithinBody(e,body,cardSelector,boardSelector){
@@ -15410,16 +15386,6 @@ function moveTaskCardMobile(id,direction){
 }
 function bindTaskCardInteractions(editable){
  const board=$('taskBoard');if(!board)return;
- board.querySelectorAll('[data-task-select]').forEach(box=>{
-   box.onchange=()=>{
-     if(box.checked)taskSelectedIds.add(box.dataset.taskSelect);
-     else taskSelectedIds.delete(box.dataset.taskSelect);
-     box.closest('.task-table-row')?.classList.toggle('selected',box.checked);
-     updateTaskSelectionUi();
-   };
-   box.onclick=e=>e.stopPropagation();
-   box.onpointerdown=e=>e.stopPropagation();
- });
  board.querySelectorAll('[data-task-color-toggle]').forEach(btn=>{
    btn.draggable=false;
    btn.onpointerdown=e=>e.stopPropagation();
@@ -15463,7 +15429,6 @@ function bindTaskCardInteractions(editable){
      taskMemoSaveTimer=setTimeout(()=>saveAppData(),400);
    };
  });
- updateTaskSelectionUi();
 }
 
 let editingMemoId='';
@@ -16115,16 +16080,14 @@ async function renderTaskHub(){
 
  const editable=!(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode());
  const rows=taskFilteredRecords();
- renderTaskCalendar(rows);
 
  $('taskBoard').innerHTML=renderTaskBucket(editable)+renderTaskTable(rows,editable);
 
  bindTaskBucketInteractions(editable);
  bindTaskCardInteractions(editable);
- updateTaskSelectionUi();
  $('taskImportSessionBtn')?.classList.toggle('hidden',!editable);
  $('taskRebucketBtn')?.classList.toggle('hidden',!editable);
- $('taskDeleteSelectedBtn')?.classList.toggle('hidden',!editable);
+ scheduleTaskAutoPrune();
 }
 
 async function renderOtherHub(){
@@ -19605,9 +19568,8 @@ $('yosoSearchInput').oninput=renderYoso;
 $('taskRoleFilter').onchange=renderTaskHub;
 $('taskSearchInput').oninput=renderTaskHub;
 $('taskImportSessionBtn').onclick=async()=>{if(!confirmTaskScheduleBeforeImport())return;await syncTaskSessionsFromSession(true);await renderTaskHub();};
-$('taskRebucketBtn').onclick=async()=>{rebucketTaskByDate(true);await renderTaskHub();};
+const taskRebucketBtn=$('taskRebucketBtn');if(taskRebucketBtn)taskRebucketBtn.onclick=async()=>{rebucketTaskByDate(true);await renderTaskHub();};
 $('memoAddLaneBtn').onclick=addMemoLane;
-$('taskDeleteSelectedBtn').onclick=deleteSelectedTasks;
 $('reminderTaskTabBtn').onclick=()=>setReminderTab('task');
 $('reminderMemoTabBtn').onclick=()=>setReminderTab('memo');
 $('memoMemberFilter').onchange=renderMemoKanban;
