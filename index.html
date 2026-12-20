@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.50</title>
+<title>CHARACTER DATABASE v7.12.51</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9179,6 +9179,114 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
   z-index:241;
 }
 
+
+
+/* v7.12.51 -------------------------------------------------------- */
+/* REMIND > TASK: keep BUCKET as-is; show the other tasks in one date-sorted table. */
+.task-board-v712{
+  display:grid!important;
+  grid-template-columns:minmax(235px,280px) minmax(0,1fr)!important;
+  gap:10px!important;
+  align-items:start!important;
+  overflow:visible!important;
+}
+.task-table-panel{
+  min-width:0;
+  border:1px solid #d9e0e5;
+  border-radius:11px;
+  background:#fff;
+  overflow:hidden;
+}
+.task-table-scroll{
+  width:100%;
+  max-width:100%;
+  overflow:auto;
+}
+.task-list-table{
+  width:100%;
+  min-width:690px;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  background:#fff;
+}
+.task-list-table th,
+.task-list-table td{
+  padding:7px 6px;
+  border-right:1px solid #edf0f3;
+  border-bottom:1px solid #e3e8ec;
+  text-align:center;
+  vertical-align:middle;
+}
+.task-list-table th:last-child,
+.task-list-table td:last-child{border-right:0}
+.task-list-table thead th{
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:#edf1f4;
+  color:#52616d;
+  font-size:10px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.task-list-table th:nth-child(1),.task-list-table td:nth-child(1){width:30px}
+.task-list-table th:nth-child(2),.task-list-table td:nth-child(2){width:54px}
+.task-list-table th:nth-child(3),.task-list-table td:nth-child(3){width:112px}
+.task-list-table th:nth-child(4),.task-list-table td:nth-child(4){width:auto;min-width:190px}
+.task-list-table th:nth-child(5),.task-list-table td:nth-child(5),
+.task-list-table th:nth-child(7),.task-list-table td:nth-child(7),
+.task-list-table th:nth-child(8),.task-list-table td:nth-child(8){width:64px}
+.task-list-table th:nth-child(6),.task-list-table td:nth-child(6){width:76px}
+.task-table-select input{width:14px;height:14px;margin:0;vertical-align:middle}
+.task-table-kppl{width:54px}
+.task-color-toggle{margin:0 auto!important;width:17px!important;height:17px!important;display:block}
+.task-color-indicator{display:block;width:14px;height:14px;margin:0 auto;border-radius:50%;box-shadow:0 0 0 1px #bfcbd2}
+.task-color-indicator.red{background:#e85c68}
+.task-color-indicator.green{background:#27a675}
+.task-table-date{font-size:10px;font-weight:800;color:#4c5d69;white-space:nowrap;font-variant-numeric:tabular-nums}
+.task-table-title-cell{text-align:left!important;min-width:190px}
+.task-table-title{font-size:11px;font-weight:900;line-height:1.35;overflow-wrap:anywhere;color:#273641}
+.task-table-memo{
+  display:block;
+  width:100%;
+  min-height:27px!important;
+  max-height:66px!important;
+  margin-top:4px;
+  margin-bottom:0!important;
+  padding:4px 6px!important;
+  border:1px solid #e1e6ea!important;
+  border-radius:5px!important;
+  background:#fbfcfd;
+  font-size:9px!important;
+  line-height:1.35!important;
+}
+.task-table-status{padding:5px 4px!important}
+.task-table-status .task-status-toggle{width:100%;min-width:42px;min-height:29px!important}
+.task-table-row.is-complete{background:#f5faf7}
+.task-table-row.is-complete .task-table-title{color:#687a70}
+.task-table-row.selected{background:#eaf3f8!important}
+.task-table-empty{padding:34px 10px!important;color:#9aa5ad;font-size:11px}
+.task-table-row:last-child td{border-bottom:0}
+@media(max-width:1180px){
+  .task-board-v712{
+    grid-template-columns:245px minmax(760px,1fr)!important;
+    overflow-x:auto!important;
+    padding-bottom:8px;
+  }
+  .task-table-panel{min-width:760px}
+}
+@media(max-width:700px){
+  .task-board-v712{
+    grid-template-columns:250px minmax(760px,1fr)!important;
+    overflow-x:auto!important;
+    scroll-snap-type:x proximity;
+  }
+  .task-bucket-lane,.task-table-panel{scroll-snap-align:start}
+  .task-list-table{min-width:760px}
+  .task-list-table th,.task-list-table td{padding:6px 5px}
+}
+
 </style>
 </head>
 <body class="public-route-loading">
@@ -9770,7 +9878,7 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
             <button type="button" class="btn task-refresh-btn" id="taskRebucketBtn">TASKを更新</button>
             <button type="button" class="btn danger task-selection-delete" id="taskDeleteSelectedBtn" disabled>選択削除</button>
             <span class="task-selected-count" id="taskSelectedCount">0件選択</span>
-            <span class="task-sync-note">SESSIONから追加＝未登録のみ。TASKを更新＝NEXT/SOON/BACKLOG/SOMEDAYを日付で再配置し、各カンバン内を日付順に並べ替え。DONEの所属は触りません。</span>
+            <span class="task-sync-note">SESSIONから追加＝未登録のみ。TASKを更新＝予定日の区分情報を更新します。一覧は全件を日付順に表示します。</span>
           </div>
 
           <div class="task-calendar-strip" id="taskCalendarStrip"></div>
@@ -10248,7 +10356,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.50';
+const PUBLIC_VIEWER_VERSION='7.12.51';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -15117,17 +15225,56 @@ function taskLaneMeta(){
    ['done','✅','DONE']
  ];
 }
+function taskIsComplete(rec){
+ // 「-」はその項目が不要であることを表すため、完了扱いにする。
+ return ['cs','standing','diff','room'].every(field=>['済','-'].includes(taskNormalizeStatus(rec[field])));
+}
 function taskFilteredRecords(){
  const role=$('taskRoleFilter')?.value||'';
  const q=String($('taskSearchInput')?.value||'').trim().toLowerCase();
  return (appData.taskRecords||[]).map(taskNormalizeRecord)
    .filter(r=>!role||r.role===role)
    .filter(r=>!q||`${r.title} ${r.role} ${r.memo}`.toLowerCase().includes(q))
-   .sort((a,b)=>(a.order-b.order)||String(a.date||'').localeCompare(String(b.date||''))||compareText(a.title,b.title));
+   .sort((a,b)=>{
+     const completeOrder=Number(taskIsComplete(a))-Number(taskIsComplete(b));
+     if(completeOrder)return completeOrder;
+     const ad=String(a.date||'9999-99-99');
+     const bd=String(b.date||'9999-99-99');
+     return ad.localeCompare(bd)
+       ||(Number(a.order)-Number(b.order))
+       ||compareText(a.title,b.title);
+   });
 }
 function taskStatusButtonHtml(rec,field,label,editable){
  const value=taskNormalizeStatus(rec[field]);
  return `<div class="task-mini-status"><span>${esc(label)}</span><button type="button" class="task-status-toggle ${taskStatusKind(value)}" data-task-id="${esc(rec.id)}" data-task-field="${field}" ${editable?'':'disabled'}>${esc(value)}</button></div>`;
+}
+function taskTableStatusHtml(rec,field,editable){
+ const value=taskNormalizeStatus(rec[field]);
+ const label=({cs:'CS',standing:'立ち絵',diff:'差分',room:'部屋'})[field]||field;
+ return `<button type="button" class="task-status-toggle ${taskStatusKind(value)}" data-task-id="${esc(rec.id)}" data-task-field="${field}" aria-label="${esc(label)}：${esc(value)}" title="${esc(label)}：クリックで変更" ${editable?'':'disabled'}>${esc(value)}</button>`;
+}
+function taskTableRowHtml(rec,editable){
+ const color=taskRoomColor(rec.room);
+ const roomValue=taskNormalizeStatus(rec.room);
+ const roomHint=roomValue==='-'?'KPPL：赤（クリックで未）':roomValue==='未'?'KPPL：緑（クリックで済）':'KPPL：緑（クリックで-）';
+ const complete=taskIsComplete(rec);
+ return `<tr class="task-table-row${complete?' is-complete':''}${taskSelectedIds.has(rec.id)?' selected':''}" data-task-id="${esc(rec.id)}">
+   <td class="task-table-select">${editable?`<input type="checkbox" data-task-select="${esc(rec.id)}" aria-label="${esc(rec.title||'TASK')}を選択" ${taskSelectedIds.has(rec.id)?'checked':''}>`:''}</td>
+   <td class="task-table-kppl">${editable?`<button type="button" class="task-color-toggle ${color}" data-task-color-toggle="${esc(rec.id)}" title="${esc(roomHint)}" aria-label="${esc(roomHint)}"></button>`:`<span class="task-color-indicator ${color}" title="${esc(color==='green'?'KP':'PL')}"></span>`}</td>
+   <td class="task-table-date" title="${esc(taskDateLongLabel(rec.date)||'日付未設定')}">${esc(taskDateLabel(rec.date))}</td>
+   <td class="task-table-title-cell"><div class="task-table-title">${esc(rec.title||'無題')}</div><textarea class="task-card-memo-input task-table-memo" data-task-memo="${esc(rec.id)}" rows="1" placeholder="メモ" ${editable?'':'readonly'}>${esc(rec.memo||'')}</textarea></td>
+   <td class="task-table-status">${taskTableStatusHtml(rec,'cs',editable)}</td>
+   <td class="task-table-status">${taskTableStatusHtml(rec,'standing',editable)}</td>
+   <td class="task-table-status">${taskTableStatusHtml(rec,'diff',editable)}</td>
+   <td class="task-table-status">${taskTableStatusHtml(rec,'room',editable)}</td>
+ </tr>`;
+}
+function renderTaskTable(rows,editable){
+ return `<section class="task-table-panel"><div class="task-table-scroll"><table class="task-list-table">
+   <thead><tr><th class="task-table-select" aria-label="選択"></th><th>KPPL</th><th>日付</th><th>シナリオタイトル</th><th>CS</th><th>立ち絵</th><th>差分</th><th>部屋</th></tr></thead>
+   <tbody>${rows.length?rows.map(rec=>taskTableRowHtml(rec,editable)).join(''):'<tr><td colspan="8" class="task-table-empty">TASKはありません</td></tr>'}</tbody>
+ </table></div></section>`;
 }
 function taskCardHtml(rec,editable){
  const color=taskRoomColor(rec.room);
@@ -15263,50 +15410,31 @@ function moveTaskCardMobile(id,direction){
 }
 function bindTaskCardInteractions(editable){
  const board=$('taskBoard');if(!board)return;
-
  board.querySelectorAll('[data-task-select]').forEach(box=>{
    box.onchange=()=>{
      if(box.checked)taskSelectedIds.add(box.dataset.taskSelect);
      else taskSelectedIds.delete(box.dataset.taskSelect);
-     box.closest('.task-kanban-card')?.classList.toggle('selected',box.checked);
+     box.closest('.task-table-row')?.classList.toggle('selected',box.checked);
      updateTaskSelectionUi();
    };
    box.onclick=e=>e.stopPropagation();
    box.onpointerdown=e=>e.stopPropagation();
  });
-
- board.querySelectorAll('[data-task-mobile-move]').forEach(btn=>{
-   btn.onclick=e=>{
-     e.preventDefault();
-     e.stopPropagation();
-     if(!editable)return;
-     moveTaskCardMobile(btn.dataset.taskId,btn.dataset.taskMobileMove);
-   };
-   btn.onpointerdown=e=>e.stopPropagation();
-   btn.ondragstart=e=>e.preventDefault();
- });
-
  board.querySelectorAll('[data-task-color-toggle]').forEach(btn=>{
    btn.draggable=false;
    btn.onpointerdown=e=>e.stopPropagation();
-   btn.ondragstart=e=>e.preventDefault();
    btn.onclick=e=>{
-     e.preventDefault();
-     e.stopPropagation();
+     e.preventDefault();e.stopPropagation();
      if(!editable)return;
      const rec=(appData.taskRecords||[]).find(r=>r.id===btn.dataset.taskColorToggle);
-     if(!rec)return;
-     taskRoomCycle(rec);
+     if(rec)taskRoomCycle(rec);
    };
  });
-
  board.querySelectorAll('.task-status-toggle').forEach(btn=>{
    btn.draggable=false;
    btn.onpointerdown=e=>e.stopPropagation();
-   btn.ondragstart=e=>e.preventDefault();
    btn.onclick=e=>{
-     e.preventDefault();
-     e.stopPropagation();
+     e.preventDefault();e.stopPropagation();
      if(!editable)return;
      const rec=(appData.taskRecords||[]).find(r=>r.id===btn.dataset.taskId);
      if(!rec)return;
@@ -15322,11 +15450,9 @@ function bindTaskCardInteractions(editable){
      renderTaskHub();
    };
  });
-
  board.querySelectorAll('[data-task-memo]').forEach(area=>{
    area.draggable=false;
    area.onpointerdown=e=>e.stopPropagation();
-   area.ondragstart=e=>e.preventDefault();
    area.oninput=()=>{
      if(!editable)return;
      const rec=(appData.taskRecords||[]).find(r=>r.id===area.dataset.taskMemo);
@@ -15337,40 +15463,9 @@ function bindTaskCardInteractions(editable){
      taskMemoSaveTimer=setTimeout(()=>saveAppData(),400);
    };
  });
-
- board.querySelectorAll('.task-kanban-card').forEach(card=>{
-   card.ondragstart=e=>{
-     if(!editable||e.target.closest('button,input,textarea,select,label')){e.preventDefault();return}
-     e.dataTransfer.setData('text/task-id',card.dataset.taskId||'');
-     e.dataTransfer.effectAllowed='move';
-     card.classList.add('dragging');
-   };
-   card.ondragend=()=>card.classList.remove('dragging');
- });
-
- board.querySelectorAll('.task-lane-body').forEach(body=>{
-   body.ondragover=e=>{
-     if(!editable)return;
-     e.preventDefault();
-     e.dataTransfer.dropEffect='move';
-     body.classList.add('drag-over');
-     moveDraggedCardWithinBody(e,body,'.task-kanban-card','.task-board');
-   };
-   body.ondragleave=e=>{
-     if(!body.contains(e.relatedTarget))body.classList.remove('drag-over');
-   };
-   body.ondrop=e=>{
-     if(!editable)return;
-     e.preventDefault();
-     body.classList.remove('drag-over');
-     const id=e.dataTransfer.getData('text/task-id');
-     if(!(appData.taskRecords||[]).some(r=>r.id===id))return;
-     persistTaskBoardOrder(board);
-     renderTaskHub();
-   };
- });
  updateTaskSelectionUi();
 }
+
 let editingMemoId='';
 let memoSelectedKpMembers=new Set();
 let memoSelectedPlMembers=new Set();
@@ -16022,22 +16117,7 @@ async function renderTaskHub(){
  const rows=taskFilteredRecords();
  renderTaskCalendar(rows);
 
- const groups=new Map(taskLaneMeta().map(([key])=>[key,[]]));
- rows.forEach(r=>groups.get(taskNormalizeLane(r.lane)).push(r));
-
- const taskLanes=taskLaneMeta();
- $('taskBoard').style.setProperty('--task-lane-count',taskLanes.length);
- $('taskBoard').innerHTML=renderTaskBucket(editable)+taskLanes.map(([key,icon,label])=>{
-   const list=groups.get(key)||[];
-   return `<section class="task-lane task-lane-${key}">
-     <div class="task-lane-head">
-       <span class="task-lane-icon">${icon}</span><strong>${esc(label)}</strong><b>${list.length}</b>
-     </div>
-     <div class="task-lane-body" data-task-lane="${key}">
-       ${list.length?list.map(r=>taskCardHtml(r,editable)).join(''):'<div class="task-lane-empty">なし</div>'}
-     </div>
-   </section>`;
- }).join('');
+ $('taskBoard').innerHTML=renderTaskBucket(editable)+renderTaskTable(rows,editable);
 
  bindTaskBucketInteractions(editable);
  bindTaskCardInteractions(editable);
