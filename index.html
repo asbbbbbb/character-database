@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.55</title>
+<title>CHARACTER DATABASE v7.12.56</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9305,6 +9305,27 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
   .task-board-v712{grid-template-columns:250px minmax(900px,1fr)!important}
   .task-list-table{min-width:900px!important}
 }
+
+
+
+/* v7.12.56 -------------------------------------------------------- */
+/* REMIND > TASK: narrow the scenario title column to about 60% of its prior width,
+   and give the freed space to the notes column. Slightly enlarge table typography. */
+.task-list-table th:nth-child(3),
+.task-list-table td:nth-child(3){
+  width:calc(60% - 407px)!important;
+  min-width:130px!important;
+}
+.task-list-table th:nth-child(8),
+.task-list-table td:nth-child(8){
+  width:calc(40% - 51px)!important;
+  min-width:300px!important;
+}
+.task-list-table thead th{font-size:11px!important}
+.task-list-table tbody td{font-size:11px}
+.task-table-date{font-size:11px!important}
+.task-table-title{font-size:12px!important;line-height:1.45!important}
+.task-table-memo{font-size:11px!important;line-height:1.5!important}
 
 </style>
 </head>
