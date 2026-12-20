@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHARACTER DATABASE v7.12.57</title>
+<title>CHARACTER DATABASE v7.12.58</title>
 <style>
 :root{
   --bg:#eef1f4; --panel:#ffffff; --ink:#202833; --muted:#6f7b88; --line:#d8dee6;
@@ -9397,6 +9397,56 @@ body.public-mobile-editor-desktop .mobile-editor-create-panel .btn{
   .task-table-filterbar>strong{grid-column:1/-1}
 }
 
+
+
+/* v7.12.58 -------------------------------------------------------- */
+/* REMIND > TASK: a compact delete control sits immediately to the right of notes. */
+.task-list-table{min-width:930px!important}
+.task-list-table th:nth-child(9),
+.task-list-table td:nth-child(9){
+  width:32px!important;
+  min-width:32px!important;
+  max-width:32px!important;
+  padding:4px 3px!important;
+  text-align:center!important;
+}
+.task-table-delete-head{background:#edf1f4!important}
+.task-table-delete-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:21px!important;
+  min-width:21px!important;
+  height:21px!important;
+  min-height:21px!important;
+  padding:0!important;
+  border:1px solid #e1c7c7!important;
+  border-radius:5px!important;
+  background:#fff!important;
+  color:#a65b5b!important;
+  font-size:16px!important;
+  font-weight:600!important;
+  line-height:1!important;
+  cursor:pointer;
+}
+.task-table-delete-btn:hover{
+  border-color:#c77e7e!important;
+  background:#fff2f2!important;
+  color:#a12f2f!important;
+}
+.task-table-delete-btn:focus-visible{
+  outline:2px solid #bd8585;
+  outline-offset:2px;
+}
+@media(max-width:1180px){
+  .task-board-v712{grid-template-columns:245px minmax(930px,1fr)!important}
+  .task-table-panel{min-width:930px!important}
+}
+@media(max-width:700px){
+  .task-board-v712{grid-template-columns:250px minmax(930px,1fr)!important}
+  .task-list-table{min-width:930px!important}
+}
+
 </style>
 </head>
 <body class="public-route-loading">
@@ -10461,7 +10511,7 @@ const SHARE_BASE_URL_KEY='characterDatabaseV03ShareBaseUrlV1';
 const ONLINE_SYNC_KEY='characterDatabaseV04OnlineSyncV1';
 const ONLINE_LAST_SEEN_KEY='characterDatabaseV069CloudSeenV1';
 const PUBLIC_CONFIG_PATH='public_config.json';
-const PUBLIC_VIEWER_VERSION='7.12.57';
+const PUBLIC_VIEWER_VERSION='7.12.58';
 const PUBLIC_VIEWER_ONLY=true;
 function loadAppData(){
  try{
@@ -15383,6 +15433,16 @@ function taskTableStatusHtml(rec,field,editable){
  const label=({cs:'CS',standing:'立ち絵',diff:'差分',room:'部屋'})[field]||field;
  return `<button type="button" class="task-status-toggle ${taskStatusKind(value)}" data-task-id="${esc(rec.id)}" data-task-field="${field}" aria-label="${esc(label)}：${esc(value)}" title="${esc(label)}：クリックで変更" ${editable?'':'disabled'}>${esc(value)}</button>`;
 }
+function deleteTaskRecord(id){
+ if(PUBLIC_VIEWER_ONLY&&!isMobileEditorMode())return;
+ const rec=(appData.taskRecords||[]).find(r=>String(r.id)===String(id));
+ if(!rec)return;
+ const title=String(rec.title||'このTASK').trim()||'このTASK';
+ if(!confirm(`「${title}」をREMINDのTASKから削除しますか？\nSESSIONや個人ページの通過シナリオは削除されません。`))return;
+ appData.taskRecords=(appData.taskRecords||[]).filter(r=>String(r.id)!==String(id));
+ saveAppData();
+ renderTaskHub();
+}
 function taskTableRowHtml(rec,editable){
  const color=taskRoomColor(rec.room);
  const roomValue=taskNormalizeStatus(rec.room);
@@ -15397,6 +15457,7 @@ function taskTableRowHtml(rec,editable){
    <td class="task-table-status">${taskTableStatusHtml(rec,'diff',editable)}</td>
    <td class="task-table-status">${taskTableStatusHtml(rec,'room',editable)}</td>
    <td class="task-table-memo-cell"><textarea class="task-card-memo-input task-table-memo" data-task-memo="${esc(rec.id)}" rows="2" placeholder="備考" ${editable?'':'readonly'}>${esc(rec.memo||'')}</textarea></td>
+   <td class="task-table-delete-cell">${editable?`<button type="button" class="task-table-delete-btn" data-task-delete="${esc(rec.id)}" title="このTASKを削除" aria-label="${esc(rec.title||'このTASK')}を削除">×</button>`:''}</td>
  </tr>`;
 }
 function taskTableSortHeader(key,label){
@@ -15428,8 +15489,8 @@ function renderTaskTable(rows,editable){
      ${taskTableStatusFilterHtml('room','部屋')}
    </div>
    <div class="task-table-scroll"><table class="task-list-table">
-     <thead><tr>${taskTableSortHeader('kppl','KPPL')}${taskTableSortHeader('date','日付')}${taskTableSortHeader('title','シナリオタイトル')}${taskTableSortHeader('cs','CS')}${taskTableSortHeader('standing','立ち絵')}${taskTableSortHeader('diff','差分')}${taskTableSortHeader('room','部屋')}<th>備考</th></tr></thead>
-     <tbody>${rows.length?rows.map(rec=>taskTableRowHtml(rec,editable)).join(''):'<tr><td colspan="8" class="task-table-empty">条件に一致するTASKはありません</td></tr>'}</tbody>
+     <thead><tr>${taskTableSortHeader('kppl','KPPL')}${taskTableSortHeader('date','日付')}${taskTableSortHeader('title','シナリオタイトル')}${taskTableSortHeader('cs','CS')}${taskTableSortHeader('standing','立ち絵')}${taskTableSortHeader('diff','差分')}${taskTableSortHeader('room','部屋')}<th>備考</th><th class="task-table-delete-head" aria-label="削除"></th></tr></thead>
+     <tbody>${rows.length?rows.map(rec=>taskTableRowHtml(rec,editable)).join(''):'<tr><td colspan="9" class="task-table-empty">条件に一致するTASKはありません</td></tr>'}</tbody>
    </table></div>
  </section>`;
 }
@@ -15596,6 +15657,15 @@ function bindTaskCardInteractions(editable){
      rec.updatedAt=new Date().toISOString();
      saveAppData();
      renderTaskHub();
+   };
+ });
+ board.querySelectorAll('[data-task-delete]').forEach(btn=>{
+   btn.draggable=false;
+   btn.onpointerdown=e=>e.stopPropagation();
+   btn.onclick=e=>{
+     e.preventDefault();e.stopPropagation();
+     if(!editable)return;
+     deleteTaskRecord(btn.dataset.taskDelete);
    };
  });
  board.querySelectorAll('[data-task-memo]').forEach(area=>{
